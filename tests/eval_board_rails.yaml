@@ -1,0 +1,39 @@
+# Falcon ATE example: power rails and pyro check on an evaluation board.
+# python3 tools/falcon_ate.py tests/eval_board_rails.yaml --serial EB-001
+name: Eval board rails
+samples: 10
+steps:
+  - name: 12V input
+    function: VOLT:DC
+    preset: RAY 12V
+    prompt: "Siyah prob GND (J1-2), kırmızı prob VIN (J1-1). Kart 12 V ile beslenmiş olsun."
+  - name: 5V rail
+    function: VOLT:DC
+    preset: RAY 5V
+    prompt: "Kırmızı prob TP_5V."
+  - name: 3V3 rail
+    function: VOLT:DC
+    preset: RAY 3V3
+    samples: 20
+    prompt: "Kırmızı prob TP_3V3."
+  - name: 1V8 rail
+    function: VOLT:DC
+    low: 1.71
+    high: 1.89
+    prompt: "Kırmızı prob TP_1V8."
+  - name: 3V3 to GND short check (unpowered)
+    function: RES
+    preset: KISA DEVRE YOK
+    settle: 2.0
+    prompt: "Kartın beslemesini KES. Kırmızı TP_3V3, siyah GND."
+  - name: Igniter channel 1
+    function: RES
+    preset: ATESLEYICI
+    kind: igniter
+    settle: 1.5
+    prompt: "Ateşleyiciyi PYRO1 terminaline bağla, problar terminalde."
+  - name: Flight battery (2S)
+    function: VOLT:DC
+    preset: LIPO 2S UCUS
+    kind: lipo
+    prompt: "Uçuş bataryasının denge konnektörü: siyah GND, kırmızı 2S ucu."
