@@ -8,6 +8,7 @@
 #include "openosc/ui/components/status_bar_layout.hpp"
 #include "openosc/ui/components/status_icons.hpp"
 #include <algorithm>
+#include "components/falcon_logo.inc"
 
 namespace openosc {
 namespace {
@@ -16,6 +17,28 @@ constexpr int ToastX = 8, ToastWidth = 304, ToastHeight = 40, ToastPadding = 4, 
 constexpr int ToastTallest = ToastBottom - ui::StatusBarLayout::Height;
 constexpr int AdjustmentWidth = 176, AdjustmentHeight = 54;
 constexpr uint32_t AdjustmentDuration = 1250;
+// Falcon fork: the team logo in the status bar, left of the counter, outside the Scope (whose bar is full).
+lv_image_dsc_t falconMask(const uint8_t *alpha) {
+    lv_image_dsc_t image{};
+    image.header.magic = LV_IMAGE_HEADER_MAGIC;
+    image.header.cf = LV_COLOR_FORMAT_A8;
+    image.header.w = ui::falcon_logo::Width; image.header.h = ui::falcon_logo::Height;
+    image.header.stride = ui::falcon_logo::Width;
+    image.data_size = ui::falcon_logo::Width * ui::falcon_logo::Height;
+    image.data = alpha;
+    return image;
+}
+const lv_image_dsc_t FalconAccent = falconMask(ui::falcon_logo::Accent), FalconInk = falconMask(ui::falcon_logo::Ink);
+constexpr int FalconLogoX = ui::StatusBarLayout::Fps.x - ui::StatusBarLayout::Gap - ui::falcon_logo::Width;
+lv_obj_t *falconLayer(lv_obj_t *parent, const lv_image_dsc_t *image, uint32_t color) {
+    auto *object = lv_image_create(parent);
+    lv_image_set_src(object, image);
+    lv_obj_set_pos(object, FalconLogoX, 1);
+    lv_obj_set_style_image_recolor(object, lv_color_hex(color), 0);
+    lv_obj_set_style_image_recolor_opa(object, LV_OPA_COVER, 0);
+    lv_obj_set_hidden(object, true);
+    return object;
+}
 }
 void ApplicationView::build(const Theme &theme) {
     const auto shell = host_.shell(); // A rebuild: the screen in front, restored below.
@@ -29,6 +52,9 @@ void ApplicationView::build(const Theme &theme) {
     if (generatorIndicator_) lv_obj_delete(generatorIndicator_);
     if (usbIndicator_) lv_obj_delete(usbIndicator_);
     if (fps_) lv_obj_delete(fps_);
+    if (falconInk_) lv_obj_delete(falconInk_);
+    if (falconAccent_) lv_obj_delete(falconAccent_);
+    falconInk_ = falconAccent_ = nullptr;
     if (trigger_) lv_obj_delete(trigger_);
     if (edge_) lv_obj_delete(edge_);
     if (channelTag_) lv_obj_delete(channelTag_);
@@ -97,6 +123,8 @@ void ApplicationView::build(const Theme &theme) {
     lv_obj_set_style_text_align(fps_,LV_TEXT_ALIGN_RIGHT,0);
     lv_obj_set_style_text_color(fps_,lv_color_hex(theme.muted),0);
     lv_obj_set_hidden(fps_,true); fpsWanted_ = fpsVisible_ = false;
+    falconInk_ = falconLayer(screen, &FalconInk, theme.foreground);
+    falconAccent_ = falconLayer(screen, &FalconAccent, theme.accent);
     battery_.create(screen);
     host_.statusX(Layout::StatusX);
     statusRight_ = -1;
@@ -125,6 +153,9 @@ void ApplicationView::refreshIndicators() {
     if (channelTag_) lv_obj_set_hidden(channelTag_, !trigger || channelTagChannel_ == NoTriggerChannel);
     placeFps();
     placeClock();
+    const bool logo = !scope && !bodeHeader_ && Layout::clear(statusRight_, {FalconLogoX, ui::falcon_logo::Width});
+    if (falconInk_) lv_obj_set_hidden(falconInk_, !logo);
+    if (falconAccent_) lv_obj_set_hidden(falconAccent_, !logo);
 }
 void ApplicationView::raiseStatusIndicator(lv_obj_t *indicator) {
     if (previewMenuIndex_ < 0) lv_obj_move_foreground(indicator);

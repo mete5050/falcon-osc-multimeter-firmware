@@ -10,9 +10,12 @@ namespace openosc::ui {
 void SettingsView::information(const SettingsMenu &menu, const DeviceInfo &info) {
     breadcrumb(menu);
     if (menu.page() == SettingsPage::About) {
-        text("OpenOSC " OPENOSC_VERSION, 12, 54, 280, 14);
-        text(board::Current::AboutText, 12, 82, 280, 14);
-        text("LVGL 9.6.0", 12, 110);
+        // Falcon fork: the team first, then the upstream project it is built on (GPLv3).
+        text("FALCON ROCKET TEAM MULTIMETER", 12, 50, 290, 14);
+        text("Marmara University - falconrocketry.com", 12, 72, 290, 14);
+        text("OpenOSC " OPENOSC_VERSION "-falcon (GPLv3)", 12, 100, 290, 14);
+        text(board::Current::AboutText, 12, 122, 290, 14);
+        text("LVGL 9.6.0 - thanks to the OpenOSC contributors", 12, 144, 290, 14);
         return;
     }
     char value[96];
