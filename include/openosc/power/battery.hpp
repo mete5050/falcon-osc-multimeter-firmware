@@ -35,6 +35,17 @@ public:
     static constexpr unsigned Window = 20;      // Samples per average: 2 s at the 100 ms poll.
     static constexpr uint8_t LowWindows = 3;   // 6 s of consecutive raw windows for a low verdict (and to clear it).
     static constexpr int TrimGainPermille = 100, TrimOffsetMv = 250; // The trim's bounds: +-10.0 %, +-250 mV.
+    static constexpr int ChargeOffsetMv = 250; // Falcon: bounds of the charging correction (+-mV).
+    static constexpr bool chargeOffsetValid(int mv) { return mv >= -ChargeOffsetMv && mv <= ChargeOffsetMv; }
+    // Falcon: charging lifts the cell's terminal voltage; this correction (usually negative) applies only
+    // while external power charges (external && !full). Display only, like trim().
+    void chargeOffset(int mv) {
+        if (!chargeOffsetValid(mv)) mv = 0;
+        if (mv == chargeOffset_) return;
+        chargeOffset_ = int16_t(mv);
+        if (state_.measured) show(uint16_t((filtered_+8)/16), true);
+    }
+    int chargeOffset() const { return chargeOffset_; }
     static constexpr bool trimValid(int gainPermille, int offsetMv) {
         return gainPermille >= -TrimGainPermille && gainPermille <= TrimGainPermille &&
                offsetMv >= -TrimOffsetMv && offsetMv <= TrimOffsetMv;
@@ -104,7 +115,8 @@ private:
         else if (clearRun_>=LowWindows) low_=false;
     }
     uint16_t corrected(uint16_t factory) const {
-        const int32_t mv = (int32_t(factory) * (1000 + gain_) + 500) / 1000 + offset_;
+        const int32_t mv = (int32_t(factory) * (1000 + gain_) + 500) / 1000 + offset_
+                           + (state_.external && !state_.full ? chargeOffset_ : 0);
         return uint16_t(mv < 0 ? 0 : mv);
     }
     // `factory`: the filtered level on the factory scale; fresh: shown as it is (a first level, a new trim).
@@ -131,6 +143,7 @@ private:
     uint8_t candidate_=0,stable_=0,averaged_=0;
     int8_t gain_=0;
     int16_t offset_=0;
+    int16_t chargeOffset_=0;
     uint32_t sum_=0;
     int32_t filtered_=0;
     uint8_t lowRun_=0,clearRun_=0;

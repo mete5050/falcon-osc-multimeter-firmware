@@ -15,6 +15,9 @@
 #include <cstdint>
 
 namespace openosc {
+// Falcon: the battery's charging correction (power.battery_charge_offset_mv, BatteryGauge::chargeOffset).
+// Kept beside Preferences, not in it: Preferences has no spare byte (sizeof checked below).
+namespace falcon { inline int16_t batteryChargeOffsetMv = 0; }
 struct Preferences {
     uint32_t brightness = 65, mode = 0;
     uint64_t timebaseNs = 1000000;
@@ -26,7 +29,7 @@ struct Preferences {
     // Settings > Display > Tooltips (GitHub #108): the kinds hidden, a bit each (Tooltips); 0 (older
     // files) shows all. In showFps's word: the layout keeps its size.
     uint8_t tooltipsHidden = 0;
-    uint8_t batteryDisplay = 0; // 0 icon, 1 volts, 2 percent.
+    uint8_t batteryDisplay = 2; // 0 icon, 1 volts, 2 percent (Falcon default: percent).
     // The battery display trim (power::BatteryGauge::trim, GitHub #107), per instrument: gain in 0.1 %
     // steps and offset in mV; zero (older files) shows the factory scale. One word with batteryDisplay.
     int8_t batteryGainPermille = 0;

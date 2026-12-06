@@ -205,6 +205,20 @@ bool Engine::common(const Command &c) {
                 else followParallel();
             }
         }
+    } else if (match("SYSTem:BATTery")) { // Falcon: millivolts,percent,external,full,measured
+        Backend::BatteryReading b;
+        if (!c.query || *c.argument) error(-108,c.query);
+        else if (!backend_.battery(b)) error(-230,true);
+        else reply("%u,%u,%u,%u,%u", b.millivolts, b.percent, unsigned(b.external), unsigned(b.full), unsigned(b.measured));
+    } else if (match("SYSTem:BATTery:CHOFfset")) { // Falcon: charging correction, mV (+-250)
+        if (c.query) { if (*c.argument) error(-108,true); else reply("%d", backend_.batteryChargeOffset()); }
+        else {
+            double value;
+            if (argument(c, value)) {
+                if (value != double(int(value))) error(-224);
+                else if (const int code = backend_.batteryChargeOffset(int(value))) error(code);
+            }
+        }
     } else if (match("SYSTem:RECovery")) {
         if (c.query || *c.argument) error(-108,c.query);
         else if (!backend_.recovery()) error(-221);

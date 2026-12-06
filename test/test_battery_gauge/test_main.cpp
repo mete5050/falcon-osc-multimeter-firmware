@@ -240,6 +240,22 @@ void test_full_boundary_shown() {
     TEST_ASSERT_EQUAL_UINT16(shown, gauge.state().millivolts);
 }
 
+// Falcon: the charging correction applies only while charging (external, not full), at once, within +-250 mV.
+void test_charge_offset_only_while_charging() {
+    BatteryGauge gauge;
+    pins(gauge, true, false);
+    feed(gauge, 3900, 6);
+    const auto charging = gauge.state().millivolts;
+    gauge.chargeOffset(-100);
+    TEST_ASSERT_INT_WITHIN(2, int(charging) - 100, int(gauge.state().millivolts));
+    gauge.chargeOffset(400); // Out of bounds: none.
+    TEST_ASSERT_EQUAL_INT(0, gauge.chargeOffset());
+    gauge.chargeOffset(-100);
+    pins(gauge, false, false);
+    feed(gauge, 3900, 6);
+    TEST_ASSERT_INT_WITHIN(25, 3900, int(gauge.state().millivolts));
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_percent_zero_at_cutoff);
@@ -259,5 +275,6 @@ int main() {
     RUN_TEST(test_charger_cancels_running_countdown);
     RUN_TEST(test_top_boundary_shown);
     RUN_TEST(test_full_boundary_shown);
+    RUN_TEST(test_charge_offset_only_while_charging);
     return UNITY_END();
 }

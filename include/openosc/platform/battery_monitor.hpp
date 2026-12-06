@@ -12,6 +12,7 @@ public:
     const power::BatteryState &state() const { return gauge_.state(); }
     bool externalKnown() const { return gauge_.externalKnown(); } // BatteryGauge::externalKnown.
     void trim(int gainPermille, int offsetMv) { gauge_.trim(gainPermille, offsetMv); } // Display only (BatteryGauge::trim).
+    void chargeOffset(int mv) { gauge_.chargeOffset(mv); } // Falcon: BatteryGauge::chargeOffset.
 private:
     ADC_HandleTypeDef adc_{};
     power::BatteryGauge gauge_;

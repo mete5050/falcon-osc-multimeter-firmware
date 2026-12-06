@@ -205,6 +205,12 @@ public:
     // /openosc/UPDATE/<name>. 0 or the SCPI error: -221 refused (shutting down, busy, an upload open, a
     // Recovery that does not install on request), -256 no such file, -230 not a whole image of this board.
     virtual int recoveryInstall(const char * /*name*/) { return -241; }
+    // Falcon: SYST:BATTery? (the gauge's shown state) and SYST:BATTery:CHOF (the charging correction, mV,
+    // stored in settings.json). False / -241: not available.
+    struct BatteryReading { unsigned millivolts=0, percent=0; bool external=false, full=false, measured=false; };
+    virtual bool battery(BatteryReading &) const { return false; }
+    virtual int batteryChargeOffset() const { return 0; }
+    virtual int batteryChargeOffset(int /*mv*/) { return -241; }
     // The Recovery in flash acts on an install request (SYST:RECovery:INSTall?).
     virtual bool recoveryInstalls() const { return false; }
     // MMEMory:UPLoad (a USB session only): a firmware image written into /openosc/UPDATE in chunks (the

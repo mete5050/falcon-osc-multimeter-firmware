@@ -135,6 +135,9 @@ bool PreferencesJson::parse(const char *input, size_t bytes, Preferences &output
         if (!number(power, "battery_gain_permille", gain) || !number(power, "battery_offset_mv", offset) ||
             !power::BatteryGauge::trimValid(gain, offset)) return false;
         candidate.batteryGainPermille = int8_t(gain); candidate.batteryOffsetMv = int16_t(offset);
+        int charge = 0; // Falcon: absent in older files: none.
+        if (!number(power, "battery_charge_offset_mv", charge) || !power::BatteryGauge::chargeOffsetValid(charge)) return false;
+        falcon::batteryChargeOffsetMv = int16_t(charge);
     }
     const auto usb = root["usb"].as<JsonObjectConst>();
     if (usb.containsKey("controller")) {
@@ -286,6 +289,7 @@ size_t PreferencesJson::encode(const Preferences &values, char *output, size_t c
     document["display"]["battery"] = batteryDisplays[values.batteryDisplay];
     document["power"]["battery_gain_permille"] = int(values.batteryGainPermille);
     document["power"]["battery_offset_mv"] = int(values.batteryOffsetMv);
+    if (falcon::batteryChargeOffsetMv) document["power"]["battery_charge_offset_mv"] = int(falcon::batteryChargeOffsetMv);
     if (values.idle.wake != IdleSettings::Wake::Off) document["power"]["wake"] = IdleSettings::WakeKeys[unsigned(values.idle.wake)];
     document["usb"]["controller"] = usbControllers[values.usbController];
     document["scope"]["timebase_ns"] = values.timebaseNs;

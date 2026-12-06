@@ -240,6 +240,24 @@ bool InstrumentBackend::leaveForRecovery(const char *install) {
 }
 bool InstrumentBackend::recovery() { return leaveForRecovery(nullptr); }
 bool InstrumentBackend::recoveryInstalls() const { return RecoveryRequest::installSupported(); }
+bool InstrumentBackend::battery(BatteryReading &reading) const {
+    const auto &s = application_.battery_.state();
+    if (!s.valid) return false;
+    reading.millivolts = s.millivolts; reading.percent = s.percent;
+    reading.external = s.external; reading.full = s.full; reading.measured = s.measured;
+    return true;
+}
+int InstrumentBackend::batteryChargeOffset() const { return falcon::batteryChargeOffsetMv; }
+int InstrumentBackend::batteryChargeOffset(int mv) {
+    auto &a = application_;
+    if (!power::BatteryGauge::chargeOffsetValid(mv)) return -222;
+    if (falcon::batteryChargeOffsetMv != mv) {
+        falcon::batteryChargeOffsetMv = int16_t(mv);
+        a.battery_.chargeOffset(mv);
+        a.changed(Board::milliseconds());
+    }
+    return 0;
+}
 int InstrumentBackend::recoveryInstall(const char *name) {
     auto &a = application_;
     if (a.recoveryPending_ || a.shutdown_ != ShutdownAction::None || a.shutdownSequence_.active()) return -221;

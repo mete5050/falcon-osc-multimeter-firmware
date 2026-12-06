@@ -69,7 +69,10 @@ void BatteryIndicator::update(const power::BatteryState &state) {
     const auto ink = state.low ? alert_ : outline_;
     if (mode_) {
         char text[12];
-        if (charging && (mode_!=2 || !state.measured || state.percent<100)) utf8::copy(text,sizeof text,tr(TextId::BatteryCharging));
+        // Falcon: the level while charging too, with a leading + (BatteryGauge caps it at 99 % until full).
+        if (charging && !state.measured) utf8::copy(text,sizeof text,tr(TextId::BatteryCharging));
+        else if (charging && mode_==1) std::snprintf(text,sizeof text,"+%u.%02uV",state.millivolts/1000U,(state.millivolts%1000U)/10U);
+        else if (charging) std::snprintf(text,sizeof text,"+%u%%",state.percent);
         else if (!state.measured) std::snprintf(text,sizeof text,mode_==1 ? "--V" : "--%%");
         else if (mode_==1) std::snprintf(text,sizeof text,"%u.%02uV",state.millivolts/1000U,(state.millivolts%1000U)/10U);
         else std::snprintf(text,sizeof text,"%u%%",state.percent);

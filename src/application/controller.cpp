@@ -294,6 +294,7 @@ void ApplicationController::applyPreferences() {
     data_.meter().trendSpan(prefs_.meter.trendSpan); // Unchanged: nothing re-bucketed.
     idle_.configure(prefs_.idle,Board::milliseconds());
     battery_.trim(prefs_.batteryGainPermille, prefs_.batteryOffsetMv);
+    battery_.chargeOffset(falcon::batteryChargeOffsetMv);
     view_.tooltips(prefs_.tooltipsHidden); // Boot and Reload settings JSON (GitHub #108).
     dismissDisabledAdjustment();
     view_.menuContrast(prefs_.menuContrast); // GitHub #44: the menus drawn from now on.
