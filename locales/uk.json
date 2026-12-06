@@ -153,6 +153,10 @@
             "short": "Розмір цифр"
         },
         "settings_dmm_remember_function": "DMM: памʼятати функцію",
+        "settings_hold_save": "Збереження HOLD",
+        "hold_save_data": "Дані",
+        "hold_save_image": "Зображення",
+        "hold_save_both": "Обидва",
         "settings_auto_key": "Клавіша AUTO",
         "settings_auto_offset": {
             "full": "Вертикальне зміщення AUTO",

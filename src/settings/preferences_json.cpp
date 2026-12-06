@@ -129,6 +129,13 @@ bool PreferencesJson::parse(const char *input, size_t bytes, Preferences &output
         if (index == 3) return false;
         candidate.batteryDisplay = index;
     }
+    { // Falcon §9: display.hold_save; absent: data.
+        const char *name = indicators["hold_save"].is<const char *>() ? indicators["hold_save"].as<const char *>() : "data";
+        unsigned index = 0;
+        while (index < 3 && std::strcmp(name, falcon::HoldSaveKeys[index])) ++index;
+        if (index == 3) return false;
+        falcon::holdSave = uint8_t(index);
+    }
     { // power: the battery display trim (GitHub #107); absent in older files: none.
         int gain = 0, offset = 0;
         const auto power = root["power"].as<JsonObjectConst>();
@@ -287,6 +294,7 @@ size_t PreferencesJson::encode(const Preferences &values, char *output, size_t c
         document["display"]["dmm_adjustment_popups"] = values.meterAdjustmentPopups;
     document["hold_ms"] = values.holdMs();
     document["display"]["battery"] = batteryDisplays[values.batteryDisplay];
+    document["display"]["hold_save"] = falcon::HoldSaveKeys[falcon::holdSave < 3 ? falcon::holdSave : 0];
     document["power"]["battery_gain_permille"] = int(values.batteryGainPermille);
     document["power"]["battery_offset_mv"] = int(values.batteryOffsetMv);
     if (falcon::batteryChargeOffsetMv) document["power"]["battery_charge_offset_mv"] = int(falcon::batteryChargeOffsetMv);

@@ -1,3 +1,4 @@
+#include "openosc/application/falcon_save.hpp"
 #include "openosc/application/controller.hpp"
 #include "openosc/i18n/text.hpp"
 #include "openosc/data/fat_file.hpp"
@@ -80,6 +81,10 @@ void ApplicationController::serviceInstruments(uint32_t now) {
             view_.notify(status == DataStatus::Ok ? Tooltip::Done : Tooltip::Critical, text, now);
         }
         recordWatched_ = false;
+        // Falcon §9: the HOLD/SAVE capture's settings beside it.
+        if (falconSidecar_ && status == DataStatus::Ok)
+            falcon::writeCaptureSidecar(data_.scopeRecorder().path(), data_.scopeRequest(), state_.scope.millivoltsPerDivision, now);
+        falconSidecar_ = false;
     }
     auto &logger = data_.meterLogger();
     if (logger.active()) loggerWatched_ = true;

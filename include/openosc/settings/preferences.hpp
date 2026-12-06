@@ -17,7 +17,12 @@
 namespace openosc {
 // Falcon: the battery's charging correction (power.battery_charge_offset_mv, BatteryGauge::chargeOffset).
 // Kept beside Preferences, not in it: Preferences has no spare byte (sizeof checked below).
-namespace falcon { inline int16_t batteryChargeOffsetMv = 0; }
+namespace falcon {
+inline int16_t batteryChargeOffsetMv = 0;
+// HOLD/SAVE long press (display.hold_save, iş listesi §9): 0 data (default), 1 image, 2 both.
+inline uint8_t holdSave = 0;
+inline constexpr const char *HoldSaveKeys[] = {"data", "image", "both"};
+}
 struct Preferences {
     uint32_t brightness = 65, mode = 0;
     uint64_t timebaseNs = 1000000;

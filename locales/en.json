@@ -161,6 +161,10 @@
         "settings_appearance": "Appearance",
         "settings_reading_digits_size": "Reading digits size",
         "settings_dmm_remember_function": "DMM: remember function",
+        "settings_hold_save": "HOLD save",
+        "hold_save_data": "Data",
+        "hold_save_image": "Image",
+        "hold_save_both": "Both",
         "settings_auto_key": "AUTO key",
         "settings_auto_offset": {
             "full": "AUTO vertical offset",

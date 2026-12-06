@@ -1,3 +1,5 @@
+#include "openosc/application/falcon_save.hpp"
+#include "openosc/ui/editors/scope_actions.hpp"
 #include "openosc/application/controller.hpp"
 #include "openosc/i18n/text.hpp"
 #include <cstdio>
@@ -34,6 +36,7 @@ void ApplicationController::startScreenshot(uint32_t now) {
 [[gnu::noinline]] void ApplicationController::finishScreenshot(uint32_t now) {
     if (imageShowing_) loadImage(now);
     if (!shots_.succeeded()) {
+        falconRawAfterShot_ = false;
         view_.notify(Tooltip::Critical, shots_.error(), now);
         return;
     }
@@ -42,5 +45,39 @@ void ApplicationController::startScreenshot(uint32_t now) {
     char message[96];
     i18n::format<TextId::ScreenshotSaved>(message, sizeof message, separator ? separator + 1 : path);
     view_.notify(Tooltip::Done, message, now, ApplicationView::Notice::ScreenshotSaved);
+    if (falconRawAfterShot_) { falconRawAfterShot_ = false; falconRaw(now); } // Falcon §9 "both": the data next.
+}
+
+// Falcon §9: the HOLD/SAVE long press. Data (default): the scope's RAW.GZ capture + JSON, the DMM's trend
+// CSV; the generator has no data to keep, so it takes the image. Both: the image first, then the data
+// (the screenshot holds the acquisition arena the capture's gzip needs).
+void ApplicationController::holdSave(uint32_t now) {
+    const unsigned mode = falcon::holdSave < 3 ? falcon::holdSave : 0;
+    if (mode == unsigned(falcon::HoldSave::Image)) { startScreenshot(now); return; }
+    if (state_.mode == MeasurementMode::Oscilloscope) {
+        if (mode == unsigned(falcon::HoldSave::Both)) { falconRawAfterShot_ = true; startScreenshot(now); return; }
+        falconRaw(now);
+        return;
+    }
+    if (state_.mode == MeasurementMode::Multimeter) {
+        saveMeterTrend(now);
+        if (mode == unsigned(falcon::HoldSave::Both)) startScreenshot(now);
+        return;
+    }
+    startScreenshot(now);
+}
+void ApplicationController::falconRaw(uint32_t now) {
+    if (analyzeAction(ui::ScopeActions::SaveRawGz, now)) falconSidecar_ = true;
+}
+[[gnu::noinline]] void ApplicationController::saveMeterTrend(uint32_t now) {
+    const auto &meter = data_.meter();
+    char path[48], message[96];
+    if (!falcon::writeMeterTrend(meter.history(), data_.nowUs(), meter.latest().primary.quantity, path, sizeof path)) {
+        view_.notify(Tooltip::Unavailable, "No trend to save", now);
+        return;
+    }
+    const char *name = std::strrchr(path, '/');
+    std::snprintf(message, sizeof message, "Saved %s", name ? name + 1 : path);
+    view_.notify(Tooltip::Done, message, now);
 }
 }

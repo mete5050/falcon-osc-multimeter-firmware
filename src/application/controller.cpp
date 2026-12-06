@@ -433,7 +433,7 @@ void ApplicationController::onKeys(const KeyEvents& events, uint32_t now) {
         navigator_.reset();
         showSettings();
     } else if (events.longPress & Keypad::HoldSave) {
-        startScreenshot(now);
+        holdSave(now); // Falcon §9: data, image or both.
     } else if (scopeHoldKeys(events.longPress, now)) {
         // F1-F4 held on the Scope waveform screen; a hold never also gives its tap (KeyGestures).
     } else if (state_.settingsOpen) settingsKeys(keys, now);

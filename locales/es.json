@@ -195,6 +195,10 @@
             "short": "Tamaño de dígitos"
         },
         "settings_dmm_remember_function": "DMM: recordar función",
+        "settings_hold_save": "Guardar HOLD",
+        "hold_save_data": "Datos",
+        "hold_save_image": "Imagen",
+        "hold_save_both": "Ambos",
         "settings_auto_key": "Tecla AUTO",
         "settings_auto_offset": {
             "full": "Desplazamiento vertical AUTO",

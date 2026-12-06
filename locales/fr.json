@@ -139,6 +139,10 @@
         "settings_appearance": "Apparence",
         "settings_reading_digits_size": "Taille des chiffres",
         "settings_dmm_remember_function": "DMM : mémoriser fonction",
+        "settings_hold_save": "Enregistrer HOLD",
+        "hold_save_data": "Données",
+        "hold_save_image": "Image",
+        "hold_save_both": "Les deux",
         "settings_auto_key": "Touche AUTO",
         "settings_auto_offset": {
             "full": "Décalage vertical AUTO",

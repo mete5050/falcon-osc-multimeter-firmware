@@ -577,6 +577,7 @@ private:
     bool autoWasHeld_ = false;
     bool autoCancelled_ = false;
     bool recordWatched_ = false, loggerWatched_ = false, serialWatched_=false;
+    bool falconRawAfterShot_ = false, falconSidecar_ = false; // Falcon §9: HOLD/SAVE data (holdSave)
     MeterRestore meterRestore_; // The DMM entry's range restore (meter_restore.hpp).
     uint32_t dmmRestarts_ = 0, dmmReselects_ = 0;
     MeterFunctionPopup meterFunctionPopup_;
@@ -634,6 +635,9 @@ private:
     // DISP:DATA? streams the screen from the preview buffer under a lease ticket (ScreenLease).
     ScreenLease screenLease_;
     void startScreenshot(uint32_t now);
+    void holdSave(uint32_t now);      // Falcon §9: the HOLD/SAVE long press, per falcon::holdSave.
+    void saveMeterTrend(uint32_t now);
+    void falconRaw(uint32_t now);
     void finishScreenshot(uint32_t now);
     void screenshotProgress(uint32_t now);
     unsigned shotProgress_=0;

@@ -19,6 +19,7 @@ constexpr unsigned BacklightCount = sizeof Backlight / sizeof *Backlight;
 constexpr unsigned DimCount = sizeof IdleSettings::DimLevels / sizeof *IdleSettings::DimLevels;
 constexpr unsigned OffCount = sizeof IdleSettings::OffChoices / sizeof *IdleSettings::OffChoices;
 constexpr TextId Batteries[] = {TextId::BatteryIcon, TextId::BatteryVolts, TextId::BatteryPercent};
+constexpr TextId HoldSaves[] = {TextId::HoldSaveData, TextId::HoldSaveImage, TextId::HoldSaveBoth}; // Falcon §9
 constexpr int32_t BatteryOffsetStepMv = 5;
 // Settings > Display > Scope shortcuts (ScopeKeys), in the order of their enums.
 constexpr TextId AutoKeys[] = {TextId::AutoKeyQuick, TextId::AutoKeyClassic};
@@ -72,7 +73,7 @@ PropertyKind SettingsProperties::kind(unsigned row) const {
     case Action::SwapChannels: case Action::MeterRememberFunction: case Action::KeepScopeZoom:
     case Action::InvertScaleKeys: case Action::GeneratorReference: return PropertyKind::Toggle;
     case Action::AdjustmentPopups: case Action::ShowFps: case Action::ClockIndicator: case Action::PanDirection: case Action::MenuLeftKey: case Action::MenuContrast: case Action::HoldTime:
-    case Action::BatteryDisplay: case Action::RunProfile: case Action::BufferSize:
+    case Action::BatteryDisplay: case Action::RunProfile: case Action::BufferSize: case Action::HoldSave:
     case Action::BacklightTimeout: case Action::BacklightIdleLevel: case Action::PowerOffTimeout: case Action::MeasurementWake:
     case Action::GeneratorStartup: case Action::UsbController: case Action::Interleave:
     case Action::AutoKey: case Action::AutoOffset: case Action::ResetHold: case Action::ShortcutHold: case Action::MeterReadingSize: case Action::Language:
@@ -95,6 +96,7 @@ unsigned SettingsProperties::options(unsigned row) const {
     case Action::MenuContrast: return MenuContrastCount;
     case Action::HoldTime: return 3;
     case Action::BatteryDisplay: return 3;
+    case Action::HoldSave: return 3;
     case Action::RunProfile: return RunModeCount;
     case Action::BufferSize: return scope::RecordBudget::StepCount;
     case Action::BacklightTimeout: return BacklightCount;
@@ -129,6 +131,7 @@ unsigned SettingsProperties::option(unsigned row) const {
     case Action::MenuContrast: return unsigned(prefs_.menuContrast);
     case Action::HoldTime: return prefs_.holdTime;
     case Action::BatteryDisplay: return prefs_.batteryDisplay;
+    case Action::HoldSave: return falcon::holdSave;
     case Action::RunProfile: return activeRunMode_ < RunModeCount ? activeRunMode_ : prefs_.scope.runMode;
     case Action::BufferSize: return indexOf(prefs_.scope.recordPoints, scope::RecordBudget::Steps);
     case Action::BacklightTimeout: return indexOf(prefs_.idle.backlightSeconds, Backlight);
@@ -150,6 +153,7 @@ void SettingsProperties::optionName(unsigned row, unsigned index, char *output, 
     switch (action(row)) {
     case Action::Language: utf8::copy(output, capacity, i18n::nativeName(uint8_t(index))); break; // Each in its own name.
     case Action::BatteryDisplay: text(Batteries[index % 3]); break;
+    case Action::HoldSave: text(HoldSaves[index % 3]); break;
     case Action::ShowFps: { static constexpr TextId counters[] = {TextId::Off, TextId::CounterFps, TextId::CounterSampleRate}; text(counters[index % 3]); break; }
     case Action::PanDirection: text(index ? TextId::PanMoveWaveform : TextId::PanMoveView); break;
     case Action::MeterReadingSize: text(index ? TextId::ReadingLarge : TextId::ReadingNormal); break;
@@ -285,6 +289,7 @@ bool SettingsProperties::choose(unsigned row, unsigned index) {
     case Action::ClockIndicator: prefs_.clockIndicator = index; break;
     case Action::MeterReadingSize: prefs_.meter.largeReading = index != 0; break;
     case Action::MeterRememberFunction: prefs_.meterRememberFunction = index != 0; break;
+    case Action::HoldSave: falcon::holdSave = uint8_t(index % 3); break;
     case Action::KeepScopeZoom: prefs_.scope.keys.keepZoom = index != 0; break;
     case Action::InvertScaleKeys: prefs_.scope.keys.invertScale = index != 0; break;
     case Action::AutoOffset: prefs_.scope.keys.keepOffset = index != 0; break;

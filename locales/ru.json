@@ -147,6 +147,10 @@
             "short": "Размер цифр"
         },
         "settings_dmm_remember_function": "DMM: запоминать функцию",
+        "settings_hold_save": "Сохранение HOLD",
+        "hold_save_data": "Данные",
+        "hold_save_image": "Изображение",
+        "hold_save_both": "Оба",
         "settings_auto_key": "Клавиша AUTO",
         "settings_auto_offset": {
             "full": "Вертикальное смещение AUTO",
