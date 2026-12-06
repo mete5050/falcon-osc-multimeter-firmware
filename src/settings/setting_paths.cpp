@@ -75,7 +75,7 @@ constexpr Setting Settings[] = {
     {"display.menu_contrast", Kind::Name, 0, "\"theme\"", nullptr, [](P &t, const P &f) { t.menuContrast = f.menuContrast; },
      [](P &v, unsigned i) { return indexed(v.menuContrast, i, MenuContrastCount); }},
     {"multimeter.large_reading", Kind::Bool, 0, nullptr, nullptr, [](P &t, const P &f) { t.meter.largeReading = f.meter.largeReading; }, nullptr},
-    {"multimeter.remember_function", Kind::Bool, 0, "false", nullptr,
+    {"multimeter.remember_function", Kind::Bool, 0, "true", nullptr,
      [](P &t, const P &f) { t.meterRememberFunction = f.meterRememberFunction; }, nullptr},
     {"usb.controller", Kind::Name, 0, nullptr, nullptr, [](P &t, const P &f) { t.usbController = f.usbController; },
      [](P &v, unsigned i) { return indexed(v.usbController, i, Preferences::UsbControllerCount); }},

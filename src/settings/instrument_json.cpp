@@ -557,7 +557,7 @@ void InstrumentJson::encode(JsonObject scope, JsonObject meter, const Preference
     encodeBode(scope, values.bode);
     meter["display"] = displays[values.meter.display]; meter["statistics"] = bool(values.meter.statistics); meter["bar_graph"] = bool(values.meter.bar);
     meter["large_reading"] = values.meter.largeReading;
-    if (values.meterRememberFunction) meter["remember_function"] = true; // Older builds never see the key while it is off.
+    meter["remember_function"] = values.meterRememberFunction; // Falcon: always written, the default is on.
     meter["bar_scale_unit"] = values.meter.barUnit;
     meter["trend_span_s"] = trendSpans[values.meter.trendSpan < MeterPreferences::TrendSpans ? values.meter.trendSpan : MeterPreferences::DefaultTrendSpan];
     meter["auto"] = bool(values.meter.automatic); meter["range_index"] = values.meter.range;

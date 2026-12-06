@@ -122,9 +122,11 @@ bool ThemeParser::parse(const char* json, size_t bytes, Theme& output) {
     if (!paletteColor("cursor", candidate.cursor) || !color(math, candidate.math)) return false;
     if (legacyStock && !math.isNull() && candidate.math == 0x38bdf8) candidate.math = Theme::StockMath;
     for (auto& screen : candidate.elements) for (auto& e : screen)
-        e.color = e.color == 0x38bdf8 ? candidate.accent
-                  : e.color == 0xfacc15 ? candidate.channel1
-                  : e.color == 0xfb923c ? candidate.generator : candidate.foreground;
+        // The built-in element colours (upstream stock or Falcon, Theme::defaults) follow the file's palette.
+        e.color = e.color == 0x38bdf8 || e.color == FalconPalette::Accent ? candidate.accent
+                  : e.color == 0xfacc15 || e.color == FalconPalette::Channel1 ? candidate.channel1
+                  : e.color == 0xfb923c || e.color == FalconPalette::Generator ? candidate.generator
+                  : e.color == FalconPalette::Muted ? candidate.muted : candidate.foreground;
     for (unsigned mode = 0; mode < InstrumentModeCount; ++mode)
         if (!elements(root[ThemeScreenKeys[mode]], candidate.elements[mode])) return false;
     // An older firmware's stock DMM body (fonts included) first: the legacy check below then sees it as stock.

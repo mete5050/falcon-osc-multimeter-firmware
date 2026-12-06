@@ -7,6 +7,12 @@ namespace {
 constexpr Theme makeTheme(LayoutPreset preset) {
     Theme theme{};
     theme.layout = preset;
+    // Falcon: the built-in palette (FalconPalette); MATH, reference and cursor keep their roles.
+    theme.background = FalconPalette::Background; theme.foreground = FalconPalette::Foreground;
+    theme.accent = FalconPalette::Accent; theme.grid = FalconPalette::Grid;
+    theme.channel1 = FalconPalette::Channel1; theme.channel2 = FalconPalette::Channel2;
+    theme.panel = FalconPalette::Panel; theme.muted = FalconPalette::Muted; theme.generator = FalconPalette::Generator;
+    theme.cursor = FalconPalette::Foreground;
     for (unsigned mode = 0; mode < InstrumentModeCount; ++mode) {
         auto* e = theme.elements[mode];
         auto element = [e](ElementId id) -> ElementStyle& { return e[static_cast<unsigned>(id)]; };
@@ -41,9 +47,9 @@ constexpr Theme makeTheme(LayoutPreset preset) {
                 element(ElementId::Preview).visible = true;
                 element(ElementId::Preview).y = 170;
                 element(ElementId::Preview).height = 68;
-                element(ElementId::Preview).color = 0xfb923c;
-                element(ElementId::Unit).color = 0xfb923c;
-                element(ElementId::Parameters).color = 0xfb923c;
+                element(ElementId::Preview).color = theme.accent;
+                element(ElementId::Unit).color = theme.generator;
+                element(ElementId::Parameters).color = theme.generator;
             }
             if (!mode && preset == LayoutPreset::Compact) {
                 element(ElementId::Parameters).visible = false;
@@ -60,6 +66,9 @@ constexpr Theme makeTheme(LayoutPreset preset) {
             element(ElementId::Reading) = {12, 82, 296, 64, theme.foreground, 64, true, {}};
             element(ElementId::Measurements) = {12, 149, 296, 89, theme.foreground, 12, true, {}};
         }
+        // Falcon: secondary text in the muted grey (DMM parameters, every screen's details line).
+        element(ElementId::Details).color = theme.muted;
+        if (mode == 1) element(ElementId::Parameters).color = theme.muted;
         for (unsigned i = 0; i < ElementCount; ++i) e[i].zOrder = i;
     }
     // Sinc between the points of a zoomed trace (GitHub #34: a 20 MHz sine at 100 MS/s is 5 points a

@@ -22,6 +22,13 @@ struct ElementStyle {
     char icon[64]{};
     uint8_t zOrder = 0;
 };
+// Falcon fork: the built-in theme's palette (falconrocketry.com), the same as falcon-osc/theme.falcon.json.
+// Theme's member defaults below stay the upstream stock values (other code and old files refer to them);
+// Theme::defaults() and Theme::builtin() apply this palette on top.
+namespace FalconPalette {
+inline constexpr uint32_t Background = 0x050505, Foreground = 0xF4F4F5, Accent = 0xE3202A, Grid = 0x2A2A30,
+    Channel1 = 0xFFE14D, Channel2 = 0x3FD8FF, Panel = 0x141417, Muted = 0xA1A1AA, Generator = 0xFF3B42;
+}
 struct Theme {
     LayoutPreset layout = LayoutPreset::Cards;
     plot::Options plot;

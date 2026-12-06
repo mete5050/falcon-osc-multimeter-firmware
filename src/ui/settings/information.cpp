@@ -15,7 +15,7 @@ void SettingsView::information(const SettingsMenu &menu, const DeviceInfo &info)
         text("Marmara University - falconrocketry.com", 12, 72, 290, 14);
         text("OpenOSC " OPENOSC_VERSION "-falcon (GPLv3)", 12, 100, 290, 14);
         text(board::Current::AboutText, 12, 122, 290, 14);
-        text("LVGL 9.6.0 - thanks to the OpenOSC contributors", 12, 144, 290, 14);
+        text("LVGL 9.6.0 - thanks: OpenOSC team", 12, 144, 290, 14);
         return;
     }
     char value[96];

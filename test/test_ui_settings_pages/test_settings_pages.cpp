@@ -182,13 +182,13 @@ void test_dmm_function_memory_setting_round_trip() {
     Preferences initial, decoded;
     ui::SettingsProperties rows(settings, initial, initial.scope.runMode);
     TEST_ASSERT_EQUAL(int(ui::PropertyKind::Toggle), int(rows.kind(row)));
-    TEST_ASSERT_EQUAL_UINT(0, rows.option(row));
+    TEST_ASSERT_EQUAL_UINT(1, rows.option(row)); // Falcon default: on.
     static char json[PreferencesJson::MaxBytes + 1];
     for (unsigned option : {1u, 0u}) {
         TEST_ASSERT_TRUE(rows.choose(row, option));
         const size_t bytes = PreferencesJson::encode(rows.preferences(), json, sizeof json);
         TEST_ASSERT_GREATER_THAN_UINT(0, bytes);
-        TEST_ASSERT_EQUAL(option != 0, std::strstr(json, "\"remember_function\"") != nullptr);
+        TEST_ASSERT_NOT_NULL(std::strstr(json, option ? "\"remember_function\": true" : "\"remember_function\": false"));
         TEST_ASSERT_TRUE(PreferencesJson::parse(json, bytes, decoded));
         TEST_ASSERT_EQUAL(option != 0, decoded.meterRememberFunction);
     }

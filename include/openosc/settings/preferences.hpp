@@ -25,7 +25,7 @@ struct Preferences {
     enum class ThemeMode : uint32_t { Custom, BuiltinDefaults, Builtin };
     ThemeMode theme = ThemeMode::Custom;
     bool useBuiltinTheme() const { return theme != ThemeMode::Custom; }
-    uint8_t showFps = 1; // 0 off, 1 FPS, 2 sample rate (scope).
+    uint8_t showFps = 0; // 0 off, 1 FPS, 2 sample rate (scope). Falcon default: off (a clean top bar).
     // Settings > Display > Tooltips (GitHub #108): the kinds hidden, a bit each (Tooltips); 0 (older
     // files) shows all. In showFps's word: the layout keeps its size.
     uint8_t tooltipsHidden = 0;
@@ -57,7 +57,7 @@ struct Preferences {
     uint8_t language = 0;
     // Settings > Display > DMM: remember function (GitHub #228). F1-F4 from another key's group return to
     // that group's last function instead of its first. Uses the last byte of padding before generatorMillihertz.
-    bool meterRememberFunction = false;
+    bool meterRememberFunction = true; // Falcon default: on.
     uint64_t generatorMillihertz = 1000000; // uint64: the ZT706S module reaches 10 MHz = 1e10 mHz.
     uint32_t generatorLevel = 0, generatorMinimumCode = 1000, generatorMaximumCode = 3000;
     uint8_t generatorSquareDrive = 0; // generator::SquareDrive (ZT703S Dedicated square): 0 factory, 1 PWM.
