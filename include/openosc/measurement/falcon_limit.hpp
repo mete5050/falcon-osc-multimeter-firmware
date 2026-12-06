@@ -11,14 +11,14 @@ enum class Verdict : uint8_t { None, Pass, Fail };
 const char *verdictName(Verdict verdict); // "NONE", "PASS", "FAIL"
 
 struct LimitPreset {
-    char name[24]{};
+    char name[20]{};                       // Compact (12 x 32 B): it lives in ITCM, which is all but full.
     Quantity quantity = Quantity::Unknown; // Unknown: any reading.
-    double low = 0, high = 0;              // NaN: no bound on that side.
+    float low = 0, high = 0;               // NaN: no bound on that side.
 };
 
 class MeterLimit {
 public:
-    static constexpr unsigned MaxPresets = 16;
+    static constexpr unsigned MaxPresets = 12;
     static constexpr const char *PresetFile = "/openosc/falcon_presets.json";
     MeterLimit();
 
@@ -55,7 +55,7 @@ private:
     bool enabled_ = false;
     double low_, high_;
     Quantity quantity_ = Quantity::Unknown;
-    char name_[24] = "CUSTOM";
+    char name_[20] = "CUSTOM";
     int preset_ = -1;
 };
 MeterLimit &meterLimit();

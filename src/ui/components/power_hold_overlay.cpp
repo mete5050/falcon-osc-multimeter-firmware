@@ -2,7 +2,7 @@
 #include "zenit_mask.inc"
 
 namespace {
-lv_image_dsc_t zenitSide() {
+constexpr lv_image_dsc_t zenitSide() { // constexpr: in flash, not DTCM
     using namespace openosc::ui;
     lv_image_dsc_t image{};
     image.header.magic = LV_IMAGE_HEADER_MAGIC;
@@ -13,7 +13,7 @@ lv_image_dsc_t zenitSide() {
     image.data = zenit_mask::Side;
     return image;
 }
-const lv_image_dsc_t ZenitSide = zenitSide();
+constexpr lv_image_dsc_t ZenitSide = zenitSide();
 lv_obj_t *zenitImage(lv_obj_t *parent, uint32_t color) {
     auto *image = lv_image_create(parent);
     lv_image_set_src(image, &ZenitSide);

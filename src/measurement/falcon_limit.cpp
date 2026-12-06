@@ -34,7 +34,7 @@ const char *unitText(Quantity q) {
     for (const auto &u : Units) if (u.quantity == q) return q == Quantity::Resistance ? "Ohm" : u.text;
     return "";
 }
-void copyName(char (&output)[24], const char *name) {
+template <size_t N> void copyName(char (&output)[N], const char *name) {
     std::snprintf(output, sizeof output, "%s", name ? name : "");
 }
 // "3.135", "1k", "2.5": short engineering text for the window.
@@ -94,7 +94,7 @@ void MeterLimit::builtin() {
     count_ = 0;
     for (const auto &b : Table) {
         auto &p = presets_[count_++];
-        copyName(p.name, b.name); p.quantity = b.quantity; p.low = b.low; p.high = b.high;
+        copyName(p.name, b.name); p.quantity = b.quantity; p.low = float(b.low); p.high = float(b.high);
     }
 }
 
@@ -120,8 +120,8 @@ bool MeterLimit::parse(const char *json, size_t bytes) {
             for (const auto &u : Units) if (!strcasecmp(u.text, unit)) { p.quantity = u.quantity; known = true; }
             if (!known) return false;
         }
-        p.low = item["low"].is<double>() ? item["low"].as<double>() : NAN;
-        p.high = item["high"].is<double>() ? item["high"].as<double>() : NAN;
+        p.low = item["low"].is<double>() ? float(item["low"].as<double>()) : NAN;
+        p.high = item["high"].is<double>() ? float(item["high"].as<double>()) : NAN;
         if (std::isnan(p.low) && std::isnan(p.high)) return false;
         if (!std::isnan(p.low) && !std::isnan(p.high) && p.low > p.high) return false;
         ++n;
@@ -158,7 +158,8 @@ void MeterLimit::describe(const LimitPreset &p, char *output, size_t capacity) {
 }
 
 MeterLimit &meterLimit() {
-    static MeterLimit limit;
+    // ITCM (.dmm_log, zeroed at reset), not DTCM: the application stack shares DTCM (a 1 KiB smaller stack overflowed on the scope screen).
+    __attribute__((section(".dmm_log"))) static MeterLimit limit;
     return limit;
 }
 } // namespace openosc::falcon

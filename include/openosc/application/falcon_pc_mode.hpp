@@ -14,5 +14,6 @@ struct PcMode {
     char text[48] = "";     // SYST:DISP:REM:TEXT, e.g. "TEST SURUYOR - ADIM 3/12".
     bool active(uint32_t now) const { return requested && uint32_t(now - beat) < TimeoutMs; }
 };
-inline PcMode &pcMode() { static PcMode mode; return mode; }
+// ITCM (.dmm_log, zeroed at reset), not DTCM: the application stack shares DTCM.
+PcMode &pcMode(); // controller.cpp
 } // namespace openosc::falcon

@@ -18,7 +18,7 @@ constexpr int ToastTallest = ToastBottom - ui::StatusBarLayout::Height;
 constexpr int AdjustmentWidth = 176, AdjustmentHeight = 54;
 constexpr uint32_t AdjustmentDuration = 1250;
 // Falcon fork: the team logo in the status bar, left of the counter, outside the Scope (whose bar is full).
-lv_image_dsc_t falconMask(const uint8_t *alpha) {
+constexpr lv_image_dsc_t falconMask(const uint8_t *alpha) { // constexpr: in flash, not DTCM (the stack's)
     lv_image_dsc_t image{};
     image.header.magic = LV_IMAGE_HEADER_MAGIC;
     image.header.cf = LV_COLOR_FORMAT_A8;
@@ -28,7 +28,7 @@ lv_image_dsc_t falconMask(const uint8_t *alpha) {
     image.data = alpha;
     return image;
 }
-const lv_image_dsc_t FalconAccent = falconMask(ui::falcon_logo::Accent), FalconInk = falconMask(ui::falcon_logo::Ink);
+constexpr lv_image_dsc_t FalconAccent = falconMask(ui::falcon_logo::Accent), FalconInk = falconMask(ui::falcon_logo::Ink);
 constexpr int FalconLogoX = ui::StatusBarLayout::Fps.x - ui::StatusBarLayout::Gap - ui::falcon_logo::Width;
 lv_obj_t *falconLayer(lv_obj_t *parent, const lv_image_dsc_t *image, uint32_t color) {
     auto *object = lv_image_create(parent);

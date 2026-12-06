@@ -9,6 +9,8 @@
 #include "openosc/application/controller.hpp"
 #include "openosc/measurement/falcon_limit.hpp"
 #include "openosc/application/falcon_pc_mode.hpp"
+#include "openosc/storage/json_files.hpp"
+#include "openosc/platform/diagnostics.hpp"
 #include "openosc/platform/stack_guard.hpp"
 #include "openosc/storage/layout.hpp"
 #include "openosc/platform/board.hpp"
@@ -122,6 +124,17 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
     view_.waveform().columnCache(&plot::applicationColumns());
     boot_diagnostics.stage = 10;
     falcon::meterLimit().load(); // Falcon: /openosc/falcon_presets.json, else the built-in presets.
+    if (boot_diagnostics.lastCause) { // Falcon diag: the previous run's reset record, readable from Recovery's disk.
+        char text[200];
+        const int n = std::snprintf(text, sizeof text,
+            "cause=%lu source=%lu pc=0x%08lx lr=0x%08lx cfsr=0x%08lx hfsr=0x%08lx detail=0x%08lx rsr=0x%08lx\n",
+            (unsigned long)boot_diagnostics.lastCause, (unsigned long)boot_diagnostics.lastSource,
+            (unsigned long)boot_diagnostics.lastPc, (unsigned long)boot_diagnostics.lastLr,
+            (unsigned long)boot_diagnostics.lastCfsr, (unsigned long)boot_diagnostics.lastHfsr,
+            (unsigned long)boot_diagnostics.lastDetail, (unsigned long)boot_diagnostics.resetFlags);
+        if (n > 0) JsonFiles::write("/openosc/LOGS/RESET.TXT", text, size_t(n));
+        Watchdog::progress();
+    }
     if (uiReady_) {
         if (prefs_.useBuiltinTheme()) themes_.loadBuiltin();
         else themes_.reload();
@@ -275,6 +288,10 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
 // frame ends with the refresh: no lease stays held between loops (clock changes, SCPI).
 // Falcon PC mode (falcon_pc_mode.hpp): shown while the host's heartbeat lasts, except over the DMM
 // voltage warning; the card's lines follow the latest reading and the host's text.
+namespace falcon {
+namespace { __attribute__((section(".dmm_log"))) PcMode pcModeStorage; }
+PcMode &pcMode() { return pcModeStorage; }
+}
 void ApplicationController::servicePcMode(uint32_t now) {
     auto &pc = falcon::pcMode();
     if (pc.requested && !pc.active(now)) pc.requested = false; // No heartbeat for TimeoutMs.
