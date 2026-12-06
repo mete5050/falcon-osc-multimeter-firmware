@@ -58,6 +58,7 @@ private:
     bool meterCommand(const Command &command) { return meterSystemCommand(command) || meterProfileCommand(command); }
     bool meterSystemCommand(const Command &command);  // SYSTem:DMM:... (meter.cpp).
     bool meterProfileCommand(const Command &command); // The DMM profile's own: CONF:..., MEAS?, READ?, FUNC?, AUTO, RANG...
+    bool limitCommand(const Command &command); // Falcon: LIMit:* (falcon::MeterLimit).
     bool meterPrefixed(const Command &command);       // DMM:<profile command>, the profile command's name in parallel.
     bool meterHoldCommand(const Command &command); // SYSTem:DMM:HOLD:MODE ... :STATe? (meter.cpp).
     // The profile this session answers as (*IDN?, unprefixed commands): the measurement, or while

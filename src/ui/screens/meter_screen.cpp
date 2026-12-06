@@ -1,4 +1,5 @@
 #include "openosc/ui/screens/meter_screen.hpp"
+#include "openosc/measurement/falcon_limit.hpp"
 #include "openosc/i18n/text.hpp"
 #include <algorithm>
 #include <cstdio>
@@ -452,5 +453,36 @@ void MeterScreen::update(const dmm::Result &result, bool held, DataStatus status
         host_.dial().marking(lv_label_get_text(summary.secondary()), look_.color(MeterRole::Secondary), lv_label_get_text(summary.dbm()));
         host_.dial().holdPlace(host_.theme().elements[Mode][unsigned(ElementId::Reading)].x + host_.functionIcon().ink() + SideGap, holdY_);
     }
+    limit(result, status);
+}
+// Falcon: the limit's verdict over the jacks' line (its box, the same parent): green PASS, red FAIL,
+// grey while there is no reading of the window's quantity. Hidden while the limit is off.
+void MeterScreen::limit(const dmm::Result &result, DataStatus status) {
+    const auto &window = falcon::meterLimit();
+    auto *details = host_.elements().get(ElementId::Details);
+    if (!window.enabled() || !details) { if (limit_) lv_obj_set_hidden(limit_, true); return; }
+    if (!limit_ || lv_obj_get_parent(limit_) != lv_obj_get_parent(details)) {
+        limit_ = lv_label_create(lv_obj_get_parent(details));
+        lv_obj_set_style_text_font(limit_, Elements::font(14), 0);
+        lv_obj_set_style_radius(limit_, 4, 0);
+        lv_obj_set_style_bg_opa(limit_, LV_OPA_COVER, 0);
+        lv_obj_set_style_pad_hor(limit_, 6, 0);
+        lv_obj_set_style_text_align(limit_, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_add_event_cb(limit_, [](lv_event_t *event) {
+            static_cast<MeterScreen *>(lv_event_get_user_data(event))->limit_ = nullptr;
+        }, LV_EVENT_DELETE, this);
+    }
+    lv_obj_set_pos(limit_, lv_obj_get_x(details), lv_obj_get_y(details));
+    lv_obj_set_size(limit_, lv_obj_get_width(details) > 0 ? lv_obj_get_width(details) : 160, 18);
+    const auto verdict = window.evaluate(result, status);
+    const uint32_t fill = verdict == falcon::Verdict::Pass ? 0x22C55E : verdict == falcon::Verdict::Fail ? 0xEF4444 : 0x2A2A30;
+    const uint32_t ink = verdict == falcon::Verdict::Pass ? 0x052E16 : 0xFFFFFF;
+    lv_obj_set_style_bg_color(limit_, lv_color_hex(fill), 0);
+    lv_obj_set_style_text_color(limit_, lv_color_hex(ink), 0);
+    char text[48];
+    std::snprintf(text, sizeof text, "%s  %s", verdict == falcon::Verdict::None ? "LIMIT" : falcon::verdictName(verdict), window.name());
+    lv_label_set_text(limit_, text);
+    lv_obj_set_hidden(limit_, false);
+    lv_obj_move_foreground(limit_);
 }
 } // namespace openosc::ui

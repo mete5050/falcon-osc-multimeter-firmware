@@ -1,4 +1,5 @@
 #include "openosc/application/controller.hpp"
+#include "openosc/measurement/falcon_limit.hpp"
 #include "openosc/i18n/text.hpp"
 #include "openosc/measurement/meter_function.hpp"
 #include "openosc/platform/input.hpp"
@@ -278,6 +279,10 @@ bool ApplicationController::meterChanged(unsigned row, uint32_t now) {
         else if (!logger.begin(1024*1024)) return refused(Tooltip::Critical, tr(TextId::MsgCannotStartCsvLogging));
         return true;
     }
+    case Row::FalconLimit: // Falcon: takes effect at once, not saved (a test step's window).
+        falcon::meterLimit().apply(meterEditor_.limitChoice());
+        dataRefresh_ = true;
+        return true;
     case Row::SerialOutput:
         if (meterEditor_.serial() == data_.meterSerial().enabled()) return true;
         if (!data_.serialMeter(meterEditor_.serial())) return refused(Tooltip::Unavailable, tr(TextId::MsgSerialOutputBusyTurnGenOff));

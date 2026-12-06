@@ -50,6 +50,7 @@ public:
 private:
     void feed(const dmm::Result &result, DataStatus status, const dmm::RelativeReading *relative); // Bar or dial target.
     void reading(const char *text, DataStatus state);
+    void limit(const dmm::Result &result, DataStatus status); // Falcon: the limit's verdict pill.
     // The DMM's look (palette, face, overrides): resolved and applied only when it changes.
     void style(unsigned face, unsigned palette, const MeterAppearance &appearance);
     void layout(bool analog);
@@ -76,5 +77,6 @@ private:
     DigitalArrangement digital_;
     AnalogArrangement analogOrder_;
     BlockSpan digitalSpans_[DigitalArrangement::Size], analogSpans_[AnalogArrangement::Size];
+    lv_obj_t *limit_ = nullptr; // Falcon: the verdict pill (MeterScreen::limit).
 };
 } // namespace openosc::ui

@@ -7,6 +7,7 @@
 #include "openosc/i18n/text.hpp"
 #include "openosc/platform/watchdog.hpp"
 #include "openosc/application/controller.hpp"
+#include "openosc/measurement/falcon_limit.hpp"
 #include "openosc/platform/stack_guard.hpp"
 #include "openosc/storage/layout.hpp"
 #include "openosc/platform/board.hpp"
@@ -119,6 +120,7 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
     }, this);
     view_.waveform().columnCache(&plot::applicationColumns());
     boot_diagnostics.stage = 10;
+    falcon::meterLimit().load(); // Falcon: /openosc/falcon_presets.json, else the built-in presets.
     if (uiReady_) {
         if (prefs_.useBuiltinTheme()) themes_.loadBuiltin();
         else themes_.reload();

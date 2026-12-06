@@ -1,0 +1,15 @@
+{
+  "presets": [
+    {"name": "RAY 1V8", "quantity": "V", "low": 1.71, "high": 1.89},
+    {"name": "RAY 3V3", "quantity": "V", "low": 3.135, "high": 3.465},
+    {"name": "RAY 5V", "quantity": "V", "low": 4.75, "high": 5.25},
+    {"name": "RAY 12V", "quantity": "V", "low": 11.4, "high": 12.6},
+    {"name": "LIPO 1S UCUS", "quantity": "V", "low": 4.00, "high": 4.22},
+    {"name": "LIPO 2S UCUS", "quantity": "V", "low": 8.00, "high": 8.44},
+    {"name": "LIPO 3S UCUS", "quantity": "V", "low": 12.00, "high": 12.66},
+    {"name": "LIPO 4S UCUS", "quantity": "V", "low": 16.00, "high": 16.88},
+    {"name": "ATESLEYICI", "quantity": "OHM", "low": 0.8, "high": 2.5},
+    {"name": "KISA DEVRE YOK", "quantity": "OHM", "low": 1000},
+    {"name": "LOAD CELL 350", "quantity": "OHM", "low": 340, "high": 420}
+  ]
+}

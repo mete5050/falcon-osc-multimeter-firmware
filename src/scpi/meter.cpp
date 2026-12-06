@@ -1,4 +1,6 @@
 #include "openosc/scpi/engine.hpp"
+#include "openosc/measurement/falcon_limit.hpp"
+#include <cmath>
 #include "openosc/data/decimal.hpp"
 #include "openosc/measurement/dmm/key_command.hpp"
 #include "openosc/measurement/dmm/range_stroke.hpp"
@@ -201,6 +203,48 @@ bool Engine::meterPrefixed(const Command &c) {
     if (!((parallelLatched_ || backend_.multimeter()) && *inner.header && meterProfileCommand(inner))) error(-113, c.query);
     return true;
 }
+// Falcon: the limit window (falcon::MeterLimit). LOW/HIGH take a number or NONE; STATe ON|OFF; RESult?
+// PASS|FAIL|NONE on the reading now; PRESet "<name>" (or OFF), PRESet? its name; PRESet:LIST? the names.
+bool Engine::limitCommand(const Command &c) {
+    const auto match = [&](const char *pattern) { return Header::matches(c.header, pattern); };
+    auto &limit = falcon::meterLimit();
+    const auto bound = [&](bool low) {
+        if (c.query) {
+            const double v = low ? limit.low() : limit.high();
+            char text[56] = "NONE";
+            if (!std::isnan(v)) Decimal::number(v, text, sizeof text);
+            reply("%s", text);
+            return;
+        }
+        double value = NAN;
+        if (!Header::word(c.argument, "NONE")) { if (!argument(c, value)) return; }
+        if (!(low ? limit.lowBound(value) : limit.highBound(value))) error(-222);
+    };
+    if (match("LIMit:LOW")) bound(true);
+    else if (match("LIMit:HIGH")) bound(false);
+    else if (match("LIMit:STATe")) {
+        if (c.query) reply("%u", unsigned(limit.enabled()));
+        else { bool value; if (boolean(c, value)) {
+            if (value && std::isnan(limit.low()) && std::isnan(limit.high())) error(-221); else limit.enable(value); } }
+    } else if (match("LIMit:RESult")) {
+        if (!c.query) error(-109);
+        else reply("%s", falcon::verdictName(limit.evaluate(backend_.meter(), backend_.meterStatus())));
+    } else if (match("LIMit:PRESet")) {
+        if (c.query) { reply("\"%s\"", limit.enabled() ? limit.name() : "OFF"); return true; }
+        if (Header::word(c.argument, "OFF")) { limit.apply(-1); return true; }
+        char name[24]; const char *text = c.argument;
+        if (Header::quoted(text, name, sizeof name)) { error(-224); return true; }
+        const int index = limit.find(name);
+        if (index < 0) error(-224); else limit.apply(index);
+    } else if (match("LIMit:PRESet:LIST")) {
+        if (!c.query) { error(-109); return true; }
+        char text[ReplyBytes]; size_t used = 0; text[0] = 0;
+        for (unsigned i = 0; i < limit.presetCount() && used < sizeof text; ++i)
+            used += size_t(std::snprintf(text + used, sizeof text - used, "%s\"%s\"", i ? "," : "", limit.presetAt(i).name));
+        reply("%s", text);
+    } else return false;
+    return true;
+}
 bool Engine::meterProfileCommand(const Command &c) {
     const auto match = [&](const char *pattern) { return Header::matches(c.header, pattern); };
     if (match("FUNCtion")) {
@@ -235,6 +279,7 @@ bool Engine::meterProfileCommand(const Command &c) {
     } else if (match("MEAS1") || match("MEASure") || match("FETCh")) {
         if (!c.query) error(-109); else meterReading(false);
     } else if (match("MEAS2")) { if (!c.query) error(-109); else meterReading(true); }
+    else if (limitCommand(c)) {} // Falcon: LIMit:* (DMM:LIM:* in any profile serving the DMM).
     else if (match("READ")) {
         if (!c.query) error(-109);
         else if (backend_.meter().packetHold) error(-221, true);

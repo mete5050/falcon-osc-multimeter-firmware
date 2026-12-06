@@ -14,7 +14,9 @@ public:
     // Hold: its own list (MeterHoldProperties), the mode as its value. VoltageWarning: its own list
     // (MeterVoltageWarningProperties), On/Off as its value.
     enum Row { Range, Display, Colors, Digits, Appearance, Layout, Statistics, BarGraph, BarUnit, Relative, Hold, VoltageWarning,
-               ResetStatistics, Logging, SessionLog, ThermocoupleType, JunctionSource, ColdJunction, TemperatureUnit, SerialOutput, Count };
+               ResetStatistics, Logging, SessionLog, ThermocoupleType, JunctionSource, ColdJunction, TemperatureUnit,
+               FalconLimit, // Falcon: Off or a preset (falcon::MeterLimit); SerialOutput stays last (VisibleRows).
+               SerialOutput, Count };
     static constexpr unsigned VisibleRows = board::Current::Features.dmmSerialOutput ? Count : SerialOutput;
     explicit MeterProperties(const dmm::Result &result, unsigned display = 0, bool statistics = true,
                              bool relative = false, bool logging = false, bool serial=false, bool jackBusy=false,
@@ -44,6 +46,8 @@ public:
     unsigned count() const override { return VisibleRows; }
     PropertyKind kind(unsigned row) const override;
     TextId nameId(unsigned row) const override;
+    void name(unsigned row, char *output, size_t capacity) const override;
+    int limitChoice() const { return limit_ - 1; } // Falcon: -1 off, else the preset.
     void value(unsigned row, char *output, size_t capacity) const override;
     unsigned options(unsigned row) const override;
     unsigned option(unsigned row) const override;
@@ -68,5 +72,6 @@ private:
     dmm::HoldMode hold_;
     dmm::TemperatureSettings temperature_;
     std::optional<int16_t> mcuJunction_;
+    unsigned limit_ = 0; // Falcon: 0 off, n preset n-1.
 };
 } // namespace openosc::ui
