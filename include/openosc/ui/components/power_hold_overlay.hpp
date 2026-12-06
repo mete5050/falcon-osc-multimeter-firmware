@@ -9,13 +9,16 @@ namespace openosc::ui {
 class PowerHoldOverlay {
 public:
     ~PowerHoldOverlay() { clear(); }
-    void clear() { if (root_) lv_obj_delete(root_); root_ = bar_ = title_ = nullptr; shown_ = -1; }
+    void clear() { if (root_) lv_obj_delete(root_); root_ = bar_ = title_ = rocket_ = fill_ = nullptr; shown_ = -1; }
     void theme(const Theme &theme) { clear(); theme_ = &theme; }
-    void show(int percent, const char *title); // -1 hides.
+    // -1 hides. zenit (Falcon): the power-off hold draws ZENIT filling tail to nose instead of the bar.
+    void show(int percent, const char *title, bool zenit = false);
 private:
     void create();
     const Theme *theme_ = nullptr;
     lv_obj_t *root_ = nullptr, *bar_ = nullptr, *title_ = nullptr;
+    lv_obj_t *rocket_ = nullptr, *fill_ = nullptr; // Falcon: ZENIT outline and its clipped accent copy.
+    bool zenit_ = false;
     int shown_ = -1;
 };
 } // namespace openosc::ui

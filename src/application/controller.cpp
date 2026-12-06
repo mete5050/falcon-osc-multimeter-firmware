@@ -215,7 +215,7 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
             const int power = PowerHold::percent(holding, held, prefs_.holdMs());
             const int automatic = scopeAutoCountdown(now, power >= 0); // Every pass: its input state must not depend on the drawing.
             if (uiReady_) {
-                if (power >= 0) view_.powerHold(power, tr(TextId::MsgHoldToPowerOff));
+                if (power >= 0) view_.powerHold(power, tr(TextId::MsgHoldToPowerOff), true);
                 else view_.powerHold(automatic, scopeAutoHint());
             }
         }
