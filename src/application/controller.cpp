@@ -8,6 +8,7 @@
 #include "openosc/platform/watchdog.hpp"
 #include "openosc/application/controller.hpp"
 #include "openosc/measurement/falcon_limit.hpp"
+#include "openosc/application/falcon_pc_mode.hpp"
 #include "openosc/platform/stack_guard.hpp"
 #include "openosc/storage/layout.hpp"
 #include "openosc/platform/board.hpp"
@@ -192,7 +193,9 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
         serviceCaptures(now);
         serviceMeterLog(now);
         serviceAwgFiles(now);
-        if (uiReady_ && !shots_.busy()) {
+        servicePcMode(now);
+        // Falcon PC mode: the screen's data follows at the card's rate only (the host has the data).
+        if (uiReady_ && !shots_.busy() && (!pcShown_ || uint32_t(now - pcDrawAt_) >= falcon::PcMode::RedrawMs)) {
             const uint32_t start = DWT->CYCCNT;
             displayData(now);
             performance_.ui(DWT->CYCCNT-start);
@@ -232,7 +235,10 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
             }
             if (uiReady_) { view_.service(now); render(); }
         } else {
-            if (InputService::take(input)) { onKeys(input.events,now); refreshSoftKeys(); } // Captions follow at once.
+            if (InputService::take(input)) {
+                if (pcShown_) { falcon::pcMode().requested = false; servicePcMode(now); } // Falcon: a key ends PC mode, nothing else.
+                else { onKeys(input.events,now); refreshSoftKeys(); } // Captions follow at once.
+            }
             if (data_.parallel() && (!uiReady_ || state_.mode != MeasurementMode::Oscilloscope)) {
                 // A hidden trace has no display consumer, including in single-slot capture modes.
                 if (prefs_.scope.decoder.enabled && data_.frameHosts().demanding(now)) feedDecoder();
@@ -267,7 +273,29 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
 }
 // One refresh; its waits on DMA2D reduce the next frame ahead (prepareColumns). The look at that
 // frame ends with the refresh: no lease stays held between loops (clock changes, SCPI).
+// Falcon PC mode (falcon_pc_mode.hpp): shown while the host's heartbeat lasts, except over the DMM
+// voltage warning; the card's lines follow the latest reading and the host's text.
+void ApplicationController::servicePcMode(uint32_t now) {
+    auto &pc = falcon::pcMode();
+    if (pc.requested && !pc.active(now)) pc.requested = false; // No heartbeat for TimeoutMs.
+    const bool show = uiReady_ && pc.active(now) && !meterWarning_.on() && shutdown_ == Shutdown::None;
+    if (show == pcShown_) return;
+    pcShown_ = show;
+    if (!show) { view_.pcCard(nullptr, nullptr); dataRefresh_ = true; }
+    else pcDrawAt_ = now - falcon::PcMode::RedrawMs; // Draw the card at once.
+}
 void ApplicationController::render() {
+    if (pcShown_) { // Falcon: the still card, twice a second.
+        const uint32_t now = Board::milliseconds();
+        if (uint32_t(now - pcDrawAt_) < falcon::PcMode::RedrawMs) { ahead_.release(); return; } // As after a refresh.
+        pcDrawAt_ = now;
+        char reading[48] = "";
+        if (state_.mode == MeasurementMode::Multimeter || data_.parallel()) {
+            const auto &r = data_.meter().latest();
+            std::snprintf(reading, sizeof reading, "%s %s", r.mainText[0] ? r.mainText : "----", r.unit);
+        } else std::snprintf(reading, sizeof reading, "%s", state_.mode == MeasurementMode::Oscilloscope ? "SCOPE" : "GENERATOR");
+        view_.pcCard(reading, falcon::pcMode().text);
+    }
     rendering_ = true;
     display_.render();
     BootTiming::mark(BootTiming::Frame);

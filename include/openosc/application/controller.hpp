@@ -622,6 +622,8 @@ private:
     ui::ScopeAppearanceProperties colorsEditor_{themes_.theme()};
     ApplicationState state_;
     Preferences prefs_;
+    bool pcShown_ = false; uint32_t pcDrawAt_ = 0; // Falcon PC mode (servicePcMode).
+    void servicePcMode(uint32_t now);
     GeneratorStartup startup_; // Startup output: the user's last ON/OFF request awaiting confirmation.
     bool captureHalvedNoticed_ = false; // The DAC stream's halved capture maximum was said (displayData).
     ApplicationView view_;

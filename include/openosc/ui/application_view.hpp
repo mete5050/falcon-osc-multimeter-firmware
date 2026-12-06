@@ -157,6 +157,8 @@ public:
     ui::BodeView &bode() { return bode_; }
     void bodePlot(const ui::BodeViewData &data);
     // PowerHold::percent; -1 hides. zenit (Falcon): the power-off hold's ZENIT, not the AUTO bar.
+    // Falcon: the PC mode card over everything (lv_layer_top); null line1 hides it.
+    void pcCard(const char *line1, const char *line2);
     void powerHold(int percent, const char *title, bool zenit = false) { powerHold_.show(percent, title, zenit); }
     void uptime(uint64_t elapsedUs);
     void service(uint32_t now);
@@ -208,6 +210,7 @@ private:
     void refreshTriggerColors(unsigned channel);
     ui::RecordOverview overview_;
     ui::PowerHoldOverlay powerHold_;
+    lv_obj_t *pcCard_ = nullptr, *pcLine1_ = nullptr, *pcLine2_ = nullptr; // Falcon: PC mode.
     void refreshIndicators();
     void placeFps(bool force = false);
     void placeClock();

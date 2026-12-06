@@ -1,4 +1,5 @@
 #include "openosc/scpi/engine.hpp"
+#include "openosc/application/falcon_pc_mode.hpp"
 #include "openosc/data/decimal.hpp"
 #include "openosc/platform/input.hpp"
 #include <algorithm>
@@ -205,6 +206,15 @@ bool Engine::common(const Command &c) {
                 else followParallel();
             }
         }
+    } else if (match("SYSTem:DISPlay:REMote")) { // Falcon: PC mode; ON again is the heartbeat (every 2 s).
+        auto &pc = falcon::pcMode();
+        if (c.query) reply("%u", unsigned(pc.active(now_)));
+        else { bool value; if (boolean(c, value)) { pc.requested = value; pc.beat = now_; if (!value) pc.text[0] = 0; } }
+    } else if (match("SYSTem:DISPlay:REMote:TEXT")) { // Falcon: the PC mode card's status line.
+        auto &pc = falcon::pcMode();
+        if (c.query) { reply("\"%s\"", pc.text); return true; }
+        const char *text = c.argument;
+        if (Header::quoted(text, pc.text, sizeof pc.text)) error(-224);
     } else if (match("SYSTem:BATTery")) { // Falcon: millivolts,percent,external,full,measured
         Backend::BatteryReading b;
         if (!c.query || *c.argument) error(-108,c.query);

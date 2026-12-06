@@ -43,6 +43,7 @@ struct VoltageWarning {
 // use the new threshold at the next numeric reading. A missing value keeps the warning meanwhile.
 class VoltageWarningState {
 public:
+    bool on() const { return on_; } // Falcon: PC mode lets the warning through.
     bool update(const VoltageWarning &settings, const Result &result) {
         const auto measured = Functions::identify(result);
         const auto threshold = settings.threshold(measured);

@@ -40,6 +40,57 @@ lv_obj_t *falconLayer(lv_obj_t *parent, const lv_image_dsc_t *image, uint32_t co
     return object;
 }
 }
+void ApplicationView::pcCard(const char *line1, const char *line2) {
+    if (!line1) { if (pcCard_) lv_obj_set_hidden(pcCard_, true); return; }
+    if (!pcCard_) {
+        const Theme &theme = *theme_;
+        pcCard_ = lv_obj_create(lv_layer_top());
+        lv_obj_remove_style_all(pcCard_);
+        lv_obj_set_size(pcCard_, 320, 240);
+        lv_obj_set_pos(pcCard_, 0, 0);
+        lv_obj_set_style_bg_color(pcCard_, lv_color_hex(theme.background), 0);
+        lv_obj_set_style_bg_opa(pcCard_, LV_OPA_COVER, 0);
+        lv_obj_set_scrollable(pcCard_, false);
+        lv_obj_add_event_cb(pcCard_, [](lv_event_t *event) {
+            auto *view = static_cast<ApplicationView *>(lv_event_get_user_data(event));
+            view->pcCard_ = view->pcLine1_ = view->pcLine2_ = nullptr;
+        }, LV_EVENT_DELETE, this);
+        auto *ink = lv_image_create(pcCard_);
+        lv_image_set_src(ink, &FalconInk);
+        lv_obj_set_style_image_recolor(ink, lv_color_hex(theme.foreground), 0);
+        lv_obj_set_style_image_recolor_opa(ink, LV_OPA_COVER, 0);
+        lv_image_set_scale(ink, 512);
+        lv_obj_align(ink, LV_ALIGN_TOP_MID, 0, 40);
+        auto *accent = lv_image_create(pcCard_);
+        lv_image_set_src(accent, &FalconAccent);
+        lv_obj_set_style_image_recolor(accent, lv_color_hex(theme.accent), 0);
+        lv_obj_set_style_image_recolor_opa(accent, LV_OPA_COVER, 0);
+        lv_image_set_scale(accent, 512);
+        lv_obj_align(accent, LV_ALIGN_TOP_MID, 0, 40);
+        auto *title = lv_label_create(pcCard_);
+        lv_label_set_text(title, "PC'YE BAGLI - FALCON PANEL");
+        lv_obj_set_style_text_font(title, ui::Elements::font(14), 0);
+        lv_obj_set_style_text_color(title, lv_color_hex(theme.accent), 0);
+        lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 96);
+        pcLine1_ = lv_label_create(pcCard_);
+        lv_obj_set_style_text_font(pcLine1_, ui::Elements::font(24), 0);
+        lv_obj_set_style_text_color(pcLine1_, lv_color_hex(theme.foreground), 0);
+        lv_obj_align(pcLine1_, LV_ALIGN_TOP_MID, 0, 128);
+        pcLine2_ = lv_label_create(pcCard_);
+        lv_obj_set_style_text_font(pcLine2_, ui::Elements::font(14), 0);
+        lv_obj_set_style_text_color(pcLine2_, lv_color_hex(theme.muted), 0);
+        lv_obj_align(pcLine2_, LV_ALIGN_TOP_MID, 0, 170);
+        auto *hint = lv_label_create(pcCard_);
+        lv_label_set_text(hint, "Any key: back to the meter");
+        lv_obj_set_style_text_font(hint, ui::Elements::font(12), 0);
+        lv_obj_set_style_text_color(hint, lv_color_hex(theme.muted), 0);
+        lv_obj_align(hint, LV_ALIGN_BOTTOM_MID, 0, -8);
+    }
+    if (std::strcmp(lv_label_get_text(pcLine1_), line1)) { lv_label_set_text(pcLine1_, line1); lv_obj_align(pcLine1_, LV_ALIGN_TOP_MID, 0, 128); }
+    if (std::strcmp(lv_label_get_text(pcLine2_), line2 ? line2 : "")) { lv_label_set_text(pcLine2_, line2 ? line2 : ""); lv_obj_align(pcLine2_, LV_ALIGN_TOP_MID, 0, 170); }
+    lv_obj_set_hidden(pcCard_, false);
+    lv_obj_move_foreground(pcCard_);
+}
 void ApplicationView::build(const Theme &theme) {
     const auto shell = host_.shell(); // A rebuild: the screen in front, restored below.
     host_.clear(); battery_.clear();
@@ -52,6 +103,7 @@ void ApplicationView::build(const Theme &theme) {
     if (generatorIndicator_) lv_obj_delete(generatorIndicator_);
     if (usbIndicator_) lv_obj_delete(usbIndicator_);
     if (fps_) lv_obj_delete(fps_);
+    if (pcCard_) lv_obj_delete(pcCard_); // Falcon: made again with the new theme when PC mode shows.
     if (falconInk_) lv_obj_delete(falconInk_);
     if (falconAccent_) lv_obj_delete(falconAccent_);
     falconInk_ = falconAccent_ = nullptr;
