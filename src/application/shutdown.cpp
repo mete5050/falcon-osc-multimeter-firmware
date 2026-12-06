@@ -12,6 +12,7 @@
 #include "openosc/platform/recovery_request.hpp"
 #include "openosc/ui/editors/confirmation.hpp"
 #include "openosc/usb/instrument_usb.hpp"
+#include "openosc/application/falcon_launch.hpp"
 #if defined(__arm__)
 #include "openosc/companion/file_storage.hpp"
 #include "openosc/companion/link.hpp"
@@ -84,7 +85,15 @@ public:
     bool restoreAddressing() override { const bool done = a_.nor_.restoreLegacyAddressing(); Watchdog::progress(); return done; }
     void notice(const char *text) override { a_.shutdownNotice(text, Board::milliseconds()); }
     void finish(ShutdownAction action) override {
-        if (action == ShutdownAction::PowerOff) PowerControl::powerOff();
+        if (action == ShutdownAction::PowerOff) {
+            // Falcon: ZENIT lifts off first, unless the battery is cutting out (no time to spare) or
+            // the screen never came up.
+            if (a_.uiReady_ && !a_.battery_.state().low) {
+                const auto &theme = a_.activeTheme();
+                falcon::launch({theme.background, theme.foreground, theme.accent, theme.muted}, a_.prefs_.brightness);
+            }
+            PowerControl::powerOff();
+        }
         if (action == ShutdownAction::Restart) NVIC_SystemReset();
         RecoveryRequest::restart(a_.recoveryInstall_[0] ? a_.recoveryInstall_ : nullptr); // Recovery re-initialises the NOR itself and repairs the volume.
     }
