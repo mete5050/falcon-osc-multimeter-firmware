@@ -211,6 +211,8 @@ public:
     virtual bool battery(BatteryReading &) const { return false; }
     virtual int batteryChargeOffset() const { return 0; }
     virtual int batteryChargeOffset(int /*mv*/) { return -241; }
+    // Falcon: SYST:FALC:STOR? (disk diagnosis): the text of its reply; false: none (tests).
+    virtual bool falconStorage(char *, size_t) { return false; }
     virtual void falconLite() {} // Falcon §11.5: display.profile set to lite: apply the light look.
     virtual void falconSettingsChanged() {} // Falcon §11.3: a falcon:: setting changed over SCPI (saved as the menu's are).
     // The Recovery in flash acts on an install request (SYST:RECovery:INSTall?).

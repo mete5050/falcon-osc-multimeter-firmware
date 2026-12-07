@@ -56,6 +56,13 @@ bool Engine::falconCommand(const Command &c) {
         reply("%s", text);
         return true;
     }
+    if (match("SYSTem:FALCon:STORage")) {
+        char text[200];
+        if (!c.query) { error(-109); return true; }
+        if (!backend_.falconStorage(text, sizeof text)) { error(-200, true); return true; }
+        reply("%s", text);
+        return true;
+    }
     const bool options = match("SYSTem:FALCon:OPTions");
     if (!options && !match("SYSTem:FALCon:SET")) return false;
     const char *p = c.argument;

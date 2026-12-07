@@ -14,6 +14,7 @@
 #include "openosc/platform/input_service.hpp"
 #include "openosc/platform/clocks.hpp"
 #include <cstdio>
+#include "openosc/platform/diagnostics.hpp"
 #include <iterator>
 #include <strings.h>
 #include "openosc/storage/open_readers.hpp"
@@ -248,6 +249,17 @@ bool InstrumentBackend::battery(BatteryReading &reading) const {
     return true;
 }
 int InstrumentBackend::batteryChargeOffset() const { return falcon::batteryChargeOffsetMv; }
+// boot FRESULT, mounted, FRESULT now, layout FRESULT, free bytes, owner (0 local, 1 USB host), sectors,
+// "settings error", "theme error", "save problem" (empty: none).
+bool InstrumentBackend::falconStorage(char *text, size_t size) {
+    auto &a = application_;
+    const auto quoted = [](const char *s) { return s ? s : ""; };
+    std::snprintf(text, size, "%lu,%d,%d,%d,%lu,%u,%lu,\"%s\",\"%s\",\"%s\"",
+        (unsigned long)boot_diagnostics.flashStatus, a.fs_.mounted() ? 1 : 0, int(a.fs_.result()), int(a.fs_.layoutResult()),
+        (unsigned long)a.fs_.freeBytes(), unsigned(a.fs_.device().owner()), (unsigned long)a.fs_.device().sectorCount(),
+        quoted(a.preferences_.error()), quoted(a.themes_.error()), quoted(a.saveProblem_));
+    return true;
+}
 void InstrumentBackend::falconLite() { application_.falconLite(Board::milliseconds()); }
 void InstrumentBackend::falconSettingsChanged() { application_.changed(Board::milliseconds()); }
 int InstrumentBackend::batteryChargeOffset(int mv) {
