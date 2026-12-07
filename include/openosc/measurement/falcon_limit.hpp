@@ -46,6 +46,12 @@ public:
     void builtin();                                // The table in falcon_limit.cpp.
     bool parse(const char *json, size_t bytes);    // falcon_presets.json; false leaves the table as it was.
     bool load();                                   // PresetFile when present and valid, else builtin().
+    // Falcon §11.3 (the panel's preset editor): add or replace `name`; remove it; write PresetFile.
+    bool define(const char *name, Quantity quantity, double low, double high);
+    bool remove(const char *name);
+    bool save() const;
+    static const char *unitName(Quantity quantity); // "V", "OHM", ...; "" for any.
+    static bool unitOf(const char *text, Quantity &quantity); // The file's units, "" or "ANY" for any.
     // "3.135 .. 3.465 V", "> 1 kOhm" ...
     static void describe(const LimitPreset &preset, char *output, size_t capacity);
 

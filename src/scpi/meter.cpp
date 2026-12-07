@@ -236,6 +236,52 @@ bool Engine::limitCommand(const Command &c) {
         if (Header::quoted(text, name, sizeof name)) { error(-224); return true; }
         const int index = limit.find(name);
         if (index < 0) error(-224); else limit.apply(index);
+    } else if (match("LIMit:PRESet:DEFine")) {
+        // Falcon §11.3: DEF? <index> -> "name",UNIT,low,high (NONE: no bound); DEF "name",UNIT,low,high.
+        if (c.query) {
+            double at = -1;
+            if (!Header::number(c.argument, at) || at < 0 || at >= limit.presetCount() || at != double(unsigned(at))) { error(-222, true); return true; }
+            const auto &p = limit.presetAt(unsigned(at));
+            char low[24] = "NONE", high[24] = "NONE";
+            if (!std::isnan(p.low)) std::snprintf(low, sizeof low, "%.7g", double(p.low));
+            if (!std::isnan(p.high)) std::snprintf(high, sizeof high, "%.7g", double(p.high));
+            const char *unit = falcon::MeterLimit::unitName(p.quantity);
+            reply("\"%s\",%s,%s,%s", p.name, *unit ? unit : "ANY", low, high);
+            return true;
+        }
+        char name[24], unit[8] = "", lowText[24] = "", highText[24] = "";
+        const char *p = c.argument;
+        if (Header::quoted(p, name, sizeof name)) { error(-224); return true; }
+        // ,UNIT,low,high (no sscanf: it pulls newlib's stdio tables into DTCM).
+        char *fields[3] = {unit, lowText, highText};
+        const size_t sizes[3] = {sizeof unit, sizeof lowText, sizeof highText};
+        for (unsigned f = 0; f < 3; ++f) {
+            while (*p == ' ') ++p;
+            if (*p++ != ',') { error(-109); return true; }
+            while (*p == ' ') ++p;
+            size_t n = 0;
+            while (*p && *p != ',' && *p != ' ') { if (n + 1 >= sizes[f]) { error(-224); return true; } fields[f][n++] = *p++; }
+            fields[f][n] = 0;
+            if (!n) { error(-109); return true; }
+        }
+        while (*p == ' ') ++p;
+        if (*p) { error(-108); return true; }
+        Quantity quantity;
+        double low = NAN, high = NAN;
+        const auto numberOf = [](const char *t, double &v) { return Header::word(t, "NONE") || Header::number(t, v); };
+        if (!falcon::MeterLimit::unitOf(unit, quantity) || !numberOf(lowText, low) || !numberOf(highText, high)) { error(-224); return true; }
+        if (!limit.define(name, quantity, low, high)) error(-222);
+    } else if (match("LIMit:PRESet:DELete")) {
+        char name[24]; const char *p = c.argument;
+        if (c.query) error(-108, true);
+        else if (Header::quoted(p, name, sizeof name)) error(-224);
+        else if (!limit.remove(name)) error(-224);
+    } else if (match("LIMit:PRESet:SAVE")) { // falcon_presets.json: the table survives a restart.
+        if (c.query || *c.argument) error(-108, c.query);
+        else if (!limit.save()) error(-250);
+    } else if (match("LIMit:PRESet:DEFault")) { // The built-in table (the file stays until SAVE).
+        if (c.query || *c.argument) error(-108, c.query);
+        else { limit.apply(-1); limit.builtin(); }
     } else if (match("LIMit:PRESet:LIST")) {
         if (!c.query) { error(-109); return true; }
         char text[ReplyBytes]; size_t used = 0; text[0] = 0;

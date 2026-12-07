@@ -157,6 +157,56 @@ void MeterLimit::describe(const LimitPreset &p, char *output, size_t capacity) {
     }
 }
 
+const char *MeterLimit::unitName(Quantity q) {
+    for (const auto &u : Units) if (u.quantity == q) return u.text;
+    return "";
+}
+bool MeterLimit::unitOf(const char *text, Quantity &quantity) {
+    if (!*text || !strcasecmp(text, "ANY")) { quantity = Quantity::Unknown; return true; }
+    for (const auto &u : Units) if (!strcasecmp(u.text, text)) { quantity = u.quantity; return true; }
+    return false;
+}
+bool MeterLimit::define(const char *name, Quantity quantity, double low, double high) {
+    if (!name || !*name || std::strlen(name) >= sizeof presets_[0].name) return false;
+    if (std::isnan(low) && std::isnan(high)) return false;
+    if (!std::isnan(low) && !std::isnan(high) && low > high) return false;
+    int index = find(name);
+    if (index < 0) {
+        if (count_ == MaxPresets) return false;
+        index = int(count_++);
+    }
+    auto &p = presets_[index];
+    copyName(p.name, name); p.quantity = quantity; p.low = float(low); p.high = float(high);
+    if (preset_ == index) apply(index); // The window in force follows its preset.
+    return true;
+}
+bool MeterLimit::remove(const char *name) {
+    const int index = find(name);
+    if (index < 0 || count_ == 1) return false; // The table never goes empty (the file would not load).
+    for (unsigned i = unsigned(index); i + 1 < count_; ++i) presets_[i] = presets_[i + 1];
+    --count_;
+    if (preset_ == index) { enabled_ = false; preset_ = -1; }
+    else if (preset_ > index) --preset_;
+    return true;
+}
+bool MeterLimit::save() const {
+    JsonWorkspace::Text text;
+    if (!text) return false;
+    char *out = text.data();
+    const size_t capacity = text.capacity();
+    size_t used = size_t(std::snprintf(out, capacity, "{\"presets\":["));
+    for (unsigned i = 0; i < count_ && used < capacity; ++i) {
+        const auto &p = presets_[i];
+        used += size_t(std::snprintf(out + used, capacity - used, "%s{\"name\":\"%s\"", i ? "," : "", p.name));
+        if (p.quantity != Quantity::Unknown && used < capacity) used += size_t(std::snprintf(out + used, capacity - used, ",\"quantity\":\"%s\"", unitName(p.quantity)));
+        if (!std::isnan(p.low) && used < capacity) used += size_t(std::snprintf(out + used, capacity - used, ",\"low\":%.7g", double(p.low)));
+        if (!std::isnan(p.high) && used < capacity) used += size_t(std::snprintf(out + used, capacity - used, ",\"high\":%.7g", double(p.high)));
+        if (used < capacity) used += size_t(std::snprintf(out + used, capacity - used, "}"));
+    }
+    if (used < capacity) used += size_t(std::snprintf(out + used, capacity - used, "]}\n"));
+    return used < capacity && JsonFiles::write(PresetFile, out, used);
+}
+
 MeterLimit &meterLimit() {
     // ITCM (.dmm_log, zeroed at reset), not DTCM: the application stack shares DTCM (a 1 KiB smaller stack overflowed on the scope screen).
     __attribute__((section(".dmm_log"))) static MeterLimit limit;
