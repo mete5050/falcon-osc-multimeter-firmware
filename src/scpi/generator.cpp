@@ -22,7 +22,13 @@ bool Engine::generatorCommand(const Command &c) {
         else error(-224);
         return true;
     }
-    if (!shape && !frequency && !duty && !output && !level && !low && !high && !amplitude && !drive && !path) return false;
+    if (match("SOURce:FREQuency:MAXimum")) { // Falcon §11.4: the highest SOUR:FREQ the shape, level and clock take now (Hz).
+        if (!c.query || *c.argument) { error(-108, c.query); return true; }
+        const auto snapshot = backend_.generator();
+        const auto &s = snapshot.requested;
+        number(double(generator::Capabilities::maximumMillihertz(s.shape, s.level, snapshot.timerHz)) / 1000.);
+        return true;
+    }    if (!shape && !frequency && !duty && !output && !level && !low && !high && !amplitude && !drive && !path) return false;
     using Caps = generator::Capabilities;
     // Level profiles and DAC codes are the ZT703S DAC's; a volt amplitude is the ZT706S module's.
     if (((level || low || high || drive || path) && !Caps::Levels) || (amplitude && !Caps::Amplitude)) { error(-241, c.query); return true; }
