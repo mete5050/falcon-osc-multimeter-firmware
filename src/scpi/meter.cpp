@@ -279,7 +279,7 @@ bool Engine::limitCommand(const Command &c) {
     } else if (match("LIMit:PRESet:SAVE")) { // falcon_presets.json: the table survives a restart.
         if (c.query || *c.argument) error(-108, c.query);
         else if (!limit.save()) error(-250);
-    } else if (match("LIMit:PRESet:DEFault")) { // The built-in table (the file stays until SAVE).
+    } else if (match("LIMit:PRESet:BUILtin")) { // The built-in table (the file stays until SAVE).
         if (c.query || *c.argument) error(-108, c.query);
         else { limit.apply(-1); limit.builtin(); }
     } else if (match("LIMit:PRESet:LIST")) {
