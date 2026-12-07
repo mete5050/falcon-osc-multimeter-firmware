@@ -136,6 +136,15 @@ bool PreferencesJson::parse(const char *input, size_t bytes, Preferences &output
         if (index == 3) return false;
         falcon::holdSave = uint8_t(index);
     }
+    { // Falcon §11.2: display.pc_mode, display.pc_refresh; absent: logo, 0.5 Hz.
+        const char *screen = indicators["pc_mode"].is<const char *>() ? indicators["pc_mode"].as<const char *>() : "logo";
+        const char *refresh = indicators["pc_refresh"].is<const char *>() ? indicators["pc_refresh"].as<const char *>() : "0.5hz";
+        unsigned s = 0, r = 0;
+        while (s < falcon::PcScreenCount && std::strcmp(screen, falcon::PcScreenKeys[s])) ++s;
+        while (r < falcon::PcRefreshCount && std::strcmp(refresh, falcon::PcRefreshKeys[r])) ++r;
+        if (s == falcon::PcScreenCount || r == falcon::PcRefreshCount) return false;
+        falcon::pcScreen() = uint8_t(s); falcon::pcRefresh() = uint8_t(r);
+    }
     { // power: the battery display trim (GitHub #107); absent in older files: none.
         int gain = 0, offset = 0;
         const auto power = root["power"].as<JsonObjectConst>();
@@ -295,6 +304,8 @@ size_t PreferencesJson::encode(const Preferences &values, char *output, size_t c
     document["hold_ms"] = values.holdMs();
     document["display"]["battery"] = batteryDisplays[values.batteryDisplay];
     document["display"]["hold_save"] = falcon::HoldSaveKeys[falcon::holdSave < 3 ? falcon::holdSave : 0];
+    document["display"]["pc_mode"] = falcon::PcScreenKeys[falcon::pcScreen() % falcon::PcScreenCount];
+    document["display"]["pc_refresh"] = falcon::PcRefreshKeys[falcon::pcRefresh() % falcon::PcRefreshCount];
     document["power"]["battery_gain_permille"] = int(values.batteryGainPermille);
     document["power"]["battery_offset_mv"] = int(values.batteryOffsetMv);
     if (falcon::batteryChargeOffsetMv) document["power"]["battery_charge_offset_mv"] = int(falcon::batteryChargeOffsetMv);

@@ -22,6 +22,18 @@ inline int16_t batteryChargeOffsetMv = 0;
 // HOLD/SAVE long press (display.hold_save, iş listesi §9): 0 data (default), 1 image, 2 both.
 inline uint8_t holdSave = 0;
 inline constexpr const char *HoldSaveKeys[] = {"data", "image", "both"};
+// PC mode (iş listesi §11.2): display.pc_mode (0 logo, 1 off) and display.pc_refresh (0 0.5 Hz, 1 1 Hz,
+// 2 2 Hz, 3 still). On the MCU in ITCM (settings/falcon_settings.cpp): DTCM is the stack's.
+inline constexpr const char *PcScreenKeys[] = {"logo", "off"};
+inline constexpr const char *PcRefreshKeys[] = {"0.5hz", "1hz", "2hz", "still"};
+inline constexpr unsigned PcScreenCount = 2, PcRefreshCount = 4;
+#if defined(__arm__)
+uint8_t &pcScreen();
+uint8_t &pcRefresh();
+#else
+inline uint8_t &pcScreen() { static uint8_t value = 0; return value; }
+inline uint8_t &pcRefresh() { static uint8_t value = 0; return value; }
+#endif
 }
 struct Preferences {
     uint32_t brightness = 65, mode = 0;

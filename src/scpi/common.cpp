@@ -208,8 +208,8 @@ bool Engine::common(const Command &c) {
         }
     } else if (match("SYSTem:DISPlay:REMote")) { // Falcon: PC mode; ON again is the heartbeat (every 2 s).
         auto &pc = falcon::pcMode();
-        if (c.query) reply("%u", unsigned(pc.active(now_)));
-        else { bool value; if (boolean(c, value)) { pc.requested = value; pc.beat = now_; if (!value) pc.text[0] = 0; } }
+        if (c.query) reply("%u", pc.state(now_)); // 0 off, 1 on, 2 a key ended it (until OFF or the timeout)
+        else { bool value; if (boolean(c, value)) { if (value) pc.on(now_); else pc.off(); } }
     } else if (match("SYSTem:DISPlay:REMote:TEXT")) { // Falcon: the PC mode card's status line.
         auto &pc = falcon::pcMode();
         if (c.query) { reply("\"%s\"", pc.text); return true; }

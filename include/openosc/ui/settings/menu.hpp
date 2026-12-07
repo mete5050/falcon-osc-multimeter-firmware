@@ -27,6 +27,7 @@ enum class SettingsAction : uint8_t {
     Language, // Settings > Language: the user interface's language (i18n), in each language's own name.
     AdjustmentPopups, // Settings > Display > Adjustment pop-ups (GitHub #395, #418): Off, DMM, Scope or Both.
     HoldSave, // Falcon §9: Settings > Display > HOLD save: Data, Image or Both.
+    PcScreen, PcRefresh, // Falcon §11.2: Settings > Display > PC mode screen (Logo, Off) and its refresh.
     MeasureInterleave // Scope calibration > Interleave offset > Start measurement (ZT706S, GitHub #405).
 };
 struct SettingsEntry {

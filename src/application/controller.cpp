@@ -9,6 +9,8 @@
 #include "openosc/application/controller.hpp"
 #include "openosc/measurement/falcon_limit.hpp"
 #include "openosc/application/falcon_pc_mode.hpp"
+#include "openosc/application/falcon_pc_screen.hpp"
+#include "openosc/platform/power.hpp"
 #include "openosc/storage/json_files.hpp"
 #include "openosc/platform/diagnostics.hpp"
 #include "openosc/platform/stack_guard.hpp"
@@ -208,7 +210,8 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
         serviceAwgFiles(now);
         servicePcMode(now);
         // Falcon PC mode: the screen's data follows at the card's rate only (the host has the data).
-        if (uiReady_ && !shots_.busy() && (!pcShown_ || uint32_t(now - pcDrawAt_) >= falcon::PcMode::RedrawMs)) {
+        if (uiReady_ && !shots_.busy() && (!pcShown_ || uint32_t(now - pcDataAt_) >= 500)) {
+            pcDataAt_ = now;
             const uint32_t start = DWT->CYCCNT;
             displayData(now);
             performance_.ui(DWT->CYCCNT-start);
@@ -249,7 +252,7 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
             if (uiReady_) { view_.service(now); render(); }
         } else {
             if (InputService::take(input)) {
-                if (pcShown_) { falcon::pcMode().requested = false; servicePcMode(now); } // Falcon: a key ends PC mode, nothing else.
+                if (pcShown_) { falcon::pcMode().dismissed = true; servicePcMode(now); } // Falcon: a key ends PC mode (and keeps it ended), nothing else.
                 else { onKeys(input.events,now); refreshSoftKeys(); } // Captions follow at once.
             }
             if (data_.parallel() && (!uiReady_ || state_.mode != MeasurementMode::Oscilloscope)) {
@@ -289,30 +292,57 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
 // Falcon PC mode (falcon_pc_mode.hpp): shown while the host's heartbeat lasts, except over the DMM
 // voltage warning; the card's lines follow the latest reading and the host's text.
 namespace falcon {
-namespace { __attribute__((section(".dmm_log"))) PcMode pcModeStorage; }
+namespace {
+__attribute__((section(".dmm_log"))) PcMode pcModeStorage;
+}
 PcMode &pcMode() { return pcModeStorage; }
 }
 void ApplicationController::servicePcMode(uint32_t now) {
     auto &pc = falcon::pcMode();
-    if (pc.requested && !pc.active(now)) pc.requested = false; // No heartbeat for TimeoutMs.
+    if (pc.requested && !pc.alive(now)) pc.off(); // No heartbeat for TimeoutMs: a key's dismissal ends too.
     const bool show = uiReady_ && pc.active(now) && !meterWarning_.on() && shutdown_ == Shutdown::None;
     if (show == pcShown_) return;
     pcShown_ = show;
-    if (!show) { view_.pcCard(nullptr, nullptr); dataRefresh_ = true; }
-    else pcDrawAt_ = now - falcon::PcMode::RedrawMs; // Draw the card at once.
+    if (show) {
+        display_.settle(); // No flip pending: the shown buffer is LVGL's last frame, the card goes over it.
+        pcDrawn_ = false;
+        return;
+    }
+    PowerControl::backlight(true); // "off" turned it off; the voltage warning needs it.
+    lv_obj_invalidate(lv_screen_active()); // LVGL draws every pixel again (direct mode syncs both buffers).
+    lv_obj_invalidate(lv_layer_top());
+    dataRefresh_ = true;
+}
+// Falcon §11.2: the card without LVGL (falcon_pc_screen), or a dark screen; only the reading line is
+// redrawn, at display.pc_refresh, or at once when the host's text changes.
+void ApplicationController::pcRender(uint32_t now) {
+    const auto &pc = falcon::pcMode();
+    if (falcon::pcScreen() == uint8_t(falcon::PcScreen::Off)) {
+        if (!pcDrawn_) { PowerControl::backlight(false); pcDrawn_ = true; }
+        return;
+    }
+    char reading[48] = "";
+    if (state_.mode == MeasurementMode::Multimeter || data_.parallel()) {
+        const auto &r = data_.meter().latest();
+        std::snprintf(reading, sizeof reading, "%s %s", r.mainText[0] ? r.mainText : "----", r.unit);
+    } else std::snprintf(reading, sizeof reading, "%s", state_.mode == MeasurementMode::Oscilloscope ? "SCOPE" : "GENERATOR");
+    uint32_t hash = 2166136261u;
+    for (const char *c = pc.text; *c; ++c) hash = (hash ^ uint8_t(*c)) * 16777619u;
+    const auto &theme = activeTheme();
+    const falcon::pc_screen::Colors colors{theme.background, theme.foreground, theme.accent, theme.muted};
+    if (!pcDrawn_) {
+        falcon::pc_screen::full(colors, reading, pc.text);
+        pcDrawn_ = true; pcDrawAt_ = now; pcTextHash_ = hash;
+        return;
+    }
+    const uint32_t period = falcon::PcRefreshMs[falcon::pcRefresh() % falcon::PcRefreshCount];
+    if (hash != pcTextHash_ || (period && uint32_t(now - pcDrawAt_) >= period)) {
+        falcon::pc_screen::lines(colors, reading, pc.text);
+        pcDrawAt_ = now; pcTextHash_ = hash;
+    }
 }
 void ApplicationController::render() {
-    if (pcShown_) { // Falcon: the still card, twice a second.
-        const uint32_t now = Board::milliseconds();
-        if (uint32_t(now - pcDrawAt_) < falcon::PcMode::RedrawMs) { ahead_.release(); return; } // As after a refresh.
-        pcDrawAt_ = now;
-        char reading[48] = "";
-        if (state_.mode == MeasurementMode::Multimeter || data_.parallel()) {
-            const auto &r = data_.meter().latest();
-            std::snprintf(reading, sizeof reading, "%s %s", r.mainText[0] ? r.mainText : "----", r.unit);
-        } else std::snprintf(reading, sizeof reading, "%s", state_.mode == MeasurementMode::Oscilloscope ? "SCOPE" : "GENERATOR");
-        view_.pcCard(reading, falcon::pcMode().text);
-    }
+    if (pcShown_) { pcRender(Board::milliseconds()); ahead_.release(); return; } // LVGL does not refresh at all.
     rendering_ = true;
     display_.render();
     BootTiming::mark(BootTiming::Frame);
