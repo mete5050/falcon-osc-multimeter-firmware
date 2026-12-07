@@ -27,10 +27,17 @@ inline constexpr const char *HoldSaveKeys[] = {"data", "image", "both"};
 inline constexpr const char *PcScreenKeys[] = {"logo", "off"};
 inline constexpr const char *PcRefreshKeys[] = {"0.5hz", "1hz", "2hz", "still"};
 inline constexpr unsigned PcScreenCount = 2, PcRefreshCount = 4;
+// Interface profile (iş listesi §11.5): display.profile, 0 full, 1 lite. Choosing lite applies a light
+// look once (ApplicationController::falconLite): no glow, persistence, density or sinc, one readout per
+// channel, optional tooltips hidden. Full changes nothing back: the user restores what they want.
+inline constexpr const char *ProfileKeys[] = {"full", "lite"};
+inline constexpr unsigned ProfileCount = 2;
 #if defined(__arm__)
 uint8_t &pcScreen();
 uint8_t &pcRefresh();
+uint8_t &profile();
 #else
+inline uint8_t &profile() { static uint8_t value = 0; return value; }
 inline uint8_t &pcScreen() { static uint8_t value = 0; return value; }
 inline uint8_t &pcRefresh() { static uint8_t value = 0; return value; }
 #endif

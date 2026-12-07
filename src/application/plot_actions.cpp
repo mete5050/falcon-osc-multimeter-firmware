@@ -105,4 +105,23 @@ bool ApplicationController::applyDisplay(unsigned row, uint32_t now, const MenuR
     dataRefresh_ = true;
     return true;
 }
+// Falcon §11.5: the lite profile's look, applied once when it is chosen. Each change is one the menus
+// make, saved the same way.
+void ApplicationController::falconLite(uint32_t now) {
+    auto &widget = view_.waveform();
+    auto options = widget.options();
+    options.glow = false; options.persistenceMs = 0;
+    options.interpolation = plot::Interpolation::Linear;
+    for (auto &c : options.channels) c.grade = plot::Grade::Off;
+    widget.configure(options);
+    plotControls_.options = widget.options();
+    queuePlotSave(now);
+    for (auto &channel : prefs_.scope.measurements.values) {
+        for (unsigned i = 1; i < scope::ReadoutSelection::PerChannel; ++i) channel[i] = unsigned(scope::Measurement::Off);
+    }
+    state_.scope.measurements = prefs_.scope.measurements;
+    prefs_.tooltipsHidden = Tooltips::Mask; view_.tooltips(prefs_.tooltipsHidden);
+    dataRefresh_ = true;
+    changed(now);
+}
 } // namespace openosc

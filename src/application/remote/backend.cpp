@@ -248,6 +248,7 @@ bool InstrumentBackend::battery(BatteryReading &reading) const {
     return true;
 }
 int InstrumentBackend::batteryChargeOffset() const { return falcon::batteryChargeOffsetMv; }
+void InstrumentBackend::falconLite() { application_.falconLite(Board::milliseconds()); }
 void InstrumentBackend::falconSettingsChanged() { application_.changed(Board::milliseconds()); }
 int InstrumentBackend::batteryChargeOffset(int mv) {
     auto &a = application_;

@@ -17,7 +17,8 @@ struct PcMode {
     bool dismissed = false; // A key ended it: ON heartbeats keep it ended.
     uint8_t screen = 0, refresh = 0; // display.pc_mode, display.pc_refresh (preferences.hpp): in this padding, ITCM is full.
     uint32_t beat = 0;      // The last SYST:DISP:REM ON (the engine's clock: Board::milliseconds()).
-    char text[48] = "";     // SYST:DISP:REM:TEXT, e.g. "TEST SURUYOR - ADIM 3/12".
+    char text[47] = "";     // SYST:DISP:REM:TEXT, e.g. "TEST SURUYOR - ADIM 3/12".
+    uint8_t profile = 0;    // display.profile (0 full, 1 lite, §11.5): the byte text gave up, ITCM is full.
     bool alive(uint32_t now) const { return requested && uint32_t(now - beat) < TimeoutMs; }
     bool active(uint32_t now) const { return alive(now) && !dismissed; }
     unsigned state(uint32_t now) const { return dismissed && alive(now) ? 2 : active(now) ? 1 : 0; } // SYST:DISP:REM?

@@ -7,5 +7,6 @@ namespace openosc::falcon {
 #if defined(__arm__)
 uint8_t &pcScreen() { return pcMode().screen; }
 uint8_t &pcRefresh() { return pcMode().refresh; }
+uint8_t &profile() { return pcMode().profile; }
 #endif
 } // namespace openosc::falcon

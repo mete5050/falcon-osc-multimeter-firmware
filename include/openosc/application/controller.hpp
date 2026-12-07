@@ -238,6 +238,7 @@ private:
     Shutdown shutdown_ = Shutdown::None;
     ShutdownAction confirmAction_ = ShutdownAction::PowerOff;
     void changed(uint32_t now);
+    void falconLite(uint32_t now); // Falcon §11.5 (preferences.hpp, falcon::profile).
     void store(uint32_t now);
     void applyPreferences();
     // The language in force, through the font pack a language may need (ExternalFonts). False when

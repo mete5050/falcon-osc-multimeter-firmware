@@ -22,6 +22,7 @@ constexpr Choice Choices[] = {
     {"display.hold_save", falcon::HoldSaveKeys, 3, holdSaveValue},
     {"display.pc_mode", falcon::PcScreenKeys, falcon::PcScreenCount, falcon::pcScreen},
     {"display.pc_refresh", falcon::PcRefreshKeys, falcon::PcRefreshCount, falcon::pcRefresh},
+    {"display.profile", falcon::ProfileKeys, falcon::ProfileCount, falcon::profile},
 };
 constexpr const char *ChargeOffset = "power.battery_charge_offset_mv";
 // A quoted key at p (moves past it and a following comma). False: not one.
@@ -88,7 +89,11 @@ bool Engine::falconCommand(const Command &c) {
     unsigned i = 0;
     while (i < ch->count && std::strcmp(name, ch->names[i])) ++i;
     if (i == ch->count) { error(-224); return true; }
-    if (ch->value() != i) { ch->value() = uint8_t(i); backend_.falconSettingsChanged(); }
+    if (ch->value() != i) {
+        ch->value() = uint8_t(i);
+        if (ch->value == falcon::profile && i == 1) backend_.falconLite();
+        backend_.falconSettingsChanged();
+    }
     return true;
 }
 } // namespace openosc::scpi
