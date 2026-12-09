@@ -21,7 +21,7 @@ void ScreenHost::status(TextRef text, StatusTone tone) {
     if (tone == tone_) return;
     tone_ = tone;
     static constexpr struct { uint32_t background, text; } colors[] = {
-        {0x334155, 0xe2e8f0}, {0x22c55e, 0x052e16}, {0xfbbf24, 0x1c1400}, {0xef4444, 0xffffff}};
+        {0x2a2a30, 0xf4f4f5}, {0xf4f4f5, 0x050505}, {0x141417, 0xff3b42}, {0xe3202a, 0xffffff}}; // Falcon: neutral, triggered (white), waiting (red on black), stopped (red).
     lv_obj_set_style_bg_color(pill, lv_color_hex(colors[unsigned(tone)].background), 0);
     lv_obj_set_style_text_color(pill, lv_color_hex(colors[unsigned(tone)].text), 0);
 }
