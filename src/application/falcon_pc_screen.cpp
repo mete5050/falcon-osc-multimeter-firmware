@@ -94,7 +94,7 @@ void full(const Colors &c, const char *reading, const char *host) {
     const int lx = (W - l::Width * 2) / 2;
     mask2x(f, l::Ink, lx, 22, rgb565(c.foreground));
     mask2x(f, l::Accent, lx, 22, rgb565(c.accent));
-    text(f, "PC'YE BAGLI", 70, 3, rgb565(c.accent));
+    text(f, "CONNECTED TO PC", 70, 3, rgb565(c.accent)); // 15 x 18 px: fits at scale 3, centred.
     text(f, "FALCON PANEL", 100, 2, rgb565(c.muted));
     fill(f, 40, 124, W - 80, 1, rgb565(c.accent));
     drawLines(f, c, reading, host);
