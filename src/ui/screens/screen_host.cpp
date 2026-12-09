@@ -121,6 +121,7 @@ void ScreenHost::build(lv_obj_t *parent, const Theme &theme) {
     waveform_.colors(theme);
     waveform_.configure(theme.plot);
     waveform_.clear();
+    scopeFooter_.raise(); // Falcon DVM: over the waveform, made after it; menus opened later stay over it.
 }
 void ScreenHost::activate(MeasurementMode mode) {
     mode_ = mode; // First: theme() follows the mode.

@@ -53,6 +53,7 @@ private:
 public:
     // SYST:FALC:DVM?: mode,model,rootHidden,parentHidden,dvmHidden,x,y,w,h,children,root y1,y2.
     void dvmDescribe(char *output, size_t capacity) const;
+    void raise() { if (dvm_) lv_obj_move_foreground(dvm_); } // ScreenHost, once the screen is built.
 private:
     // A panel's look: tinted in `color` (a channel's), or plain (theme grid) for no channel.
     void look(unsigned channel, const uint32_t *color);
