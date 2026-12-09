@@ -1,5 +1,7 @@
 # OpenOSC
 
+> **Falcon OSC fork:** what this fork adds, with screenshots, is in [docs/falcon/README.md](docs/falcon/README.md).
+
 [![Total release downloads](https://github.com/bve/OpenOSC/raw/refs/tags/download-badges/downloads-total.svg)](https://github.com/bve/OpenOSC/releases)
 [![Trending on Trendoday](https://trendoday.com/badge/github/repo/bve/openosc.svg?theme=dark)](https://trendoday.com/github/repo/bve/openosc)
 <a href="https://upstar.dev/r/bve/OpenOSC"><picture><source media="(prefers-color-scheme: dark)" srcset="https://upstar.dev/badge/bve/OpenOSC/rank-card-dark.svg"><img alt="Upstar" src="https://upstar.dev/badge/bve/OpenOSC/rank-card.svg" width="250" height="55"></picture></a>
