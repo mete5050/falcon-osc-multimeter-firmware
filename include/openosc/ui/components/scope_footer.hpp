@@ -50,6 +50,10 @@ private:
     // Falcon DVM (display.dvm): big Mean/RMS/AC RMS per channel over the waveform's foot, in the
     // channel colours; a box above the footer (its last child), shown while display.dvm is on.
     void dvmPaint();
+public:
+    // SYST:FALC:DVM?: mode,model,rootHidden,parentHidden,dvmHidden,x,y,w,h,children,root y1,y2.
+    void dvmDescribe(char *output, size_t capacity) const;
+private:
     // A panel's look: tinted in `color` (a channel's), or plain (theme grid) for no channel.
     void look(unsigned channel, const uint32_t *color);
     bool enabled(unsigned channel) const;

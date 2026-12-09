@@ -251,6 +251,10 @@ bool InstrumentBackend::battery(BatteryReading &reading) const {
 int InstrumentBackend::batteryChargeOffset() const { return falcon::batteryChargeOffsetMv; }
 // boot FRESULT, mounted, FRESULT now, layout FRESULT, free bytes, owner (0 local, 1 USB host), sectors,
 // "settings error", "theme error", "save problem" (empty: none).
+bool InstrumentBackend::falconDvm(char *text, size_t size) {
+    application_.view_.scopeFooter().dvmDescribe(text, size);
+    return true;
+}
 bool InstrumentBackend::falconStorage(char *text, size_t size) {
     auto &a = application_;
     const auto quoted = [](const char *s) { return s ? s : ""; };
@@ -270,6 +274,18 @@ int InstrumentBackend::batteryChargeOffset(int mv) {
         a.battery_.chargeOffset(mv);
         a.changed(Board::milliseconds());
     }
+    return 0;
+}
+int InstrumentBackend::voltageWarning(bool ac) const {
+    const auto &w = application_.prefs_.meter.voltageWarning;
+    return ac ? w.acVolts : w.dcVolts;
+}
+int InstrumentBackend::voltageWarning(bool ac, int volts) {
+    auto &a = application_;
+    if (volts < dmm::VoltageWarning::MinVolts || volts > dmm::VoltageWarning::MaxVolts) return -222;
+    auto &w = a.prefs_.meter.voltageWarning;
+    auto &field = ac ? w.acVolts : w.dcVolts;
+    if (field != volts) { field = uint8_t(volts); a.changed(Board::milliseconds()); a.dataRefresh_ = true; }
     return 0;
 }
 int InstrumentBackend::recoveryInstall(const char *name) {

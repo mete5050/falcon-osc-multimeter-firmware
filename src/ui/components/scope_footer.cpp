@@ -262,7 +262,7 @@ namespace openosc::ui {
 void ScopeFooter::dvmPaint() {
     if (!dvm_) return;
     const unsigned mode = falcon::dvm() % falcon::DvmCount;
-    const bool show = mode && model_ && model_->options().mode != plot::Mode::Spectrum && !lv_obj_has_flag(root_, LV_OBJ_FLAG_HIDDEN);
+    const bool show = mode && model_ && model_->options().mode != plot::Mode::Spectrum && !lv_obj_is_hidden(root_);
     lv_obj_set_hidden(dvm_, !show);
     if (!show) return;
     // The readouts row is at the top in some layouts, at the foot in others: the box goes on the plot's side.
@@ -294,5 +294,17 @@ void ScopeFooter::dvmPaint() {
         lv_label_set_text(value, text);
         lv_obj_set_style_text_color(value, lv_color_hex(indicator_.stale ? theme_->muted : color), 0);
     }
+}
+} // namespace openosc::ui
+namespace openosc::ui {
+void ScopeFooter::dvmDescribe(char *output, size_t capacity) const {
+    lv_area_t a{}, r{};
+    if (dvm_) lv_obj_get_coords(dvm_, &a);
+    if (root_) lv_obj_get_coords(root_, &r);
+    auto *parent = root_ ? lv_obj_get_parent(root_) : nullptr;
+    std::snprintf(output, capacity, "%u,%d,%d,%d,%d,%d,%d,%d,%d,%u,%d,%d,%d", unsigned(falcon::dvm()), model_ != nullptr,
+                  root_ && lv_obj_is_hidden(root_), parent && lv_obj_is_hidden(parent), !dvm_ || lv_obj_is_hidden(dvm_),
+                  int(a.x1), int(a.y1), int(a.x2 - a.x1 + 1), int(a.y2 - a.y1 + 1), dvm_ ? unsigned(lv_obj_get_child_count(dvm_)) : 0U,
+                  int(r.y1), int(r.y2), dvm_ ? int(lv_obj_get_index(dvm_)) : -1);
 }
 } // namespace openosc::ui

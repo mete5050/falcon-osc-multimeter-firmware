@@ -214,8 +214,12 @@ public:
     virtual bool battery(BatteryReading &) const { return false; }
     virtual int batteryChargeOffset() const { return 0; }
     virtual int batteryChargeOffset(int /*mv*/) { return -241; }
+    // Falcon: the DMM voltage warning threshold in volts (ac: V AC, else V DC); set returns 0 or an SCPI error.
+    virtual int voltageWarning(bool /*ac*/) const { return 0; }
+    virtual int voltageWarning(bool /*ac*/, int /*volts*/) { return -241; }
     // Falcon: SYST:FALC:STOR? (disk diagnosis): the text of its reply; false: none (tests).
     virtual bool falconStorage(char *, size_t) { return false; }
+    virtual bool falconDvm(char *, size_t) { return false; } // SYST:FALC:DVM? (diagnostics)
     virtual void falconLite() {} // Falcon §11.5: display.profile set to lite: apply the light look.
     virtual void falconSettingsChanged() {} // Falcon §11.3: a falcon:: setting changed over SCPI (saved as the menu's are).
     // The Recovery in flash acts on an install request (SYST:RECovery:INSTall?).

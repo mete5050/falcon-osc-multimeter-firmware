@@ -6,6 +6,7 @@
 //   SYSTem:FALCon:SET "key",value     a choice by name (quoted) or a number; saved with the settings.
 #include "openosc/scpi/engine.hpp"
 #include "openosc/settings/preferences.hpp"
+#include "openosc/measurement/dmm/voltage_warning.hpp"
 #include <cstdio>
 #include <cstring>
 
@@ -26,6 +27,8 @@ constexpr Choice Choices[] = {
     {"display.dvm", falcon::DvmKeys, falcon::DvmCount, falcon::dvm},
 };
 constexpr const char *ChargeOffset = "power.battery_charge_offset_mv";
+// Falcon: the DMM voltage warning thresholds (whole volts, dmm::VoltageWarning::MinVolts..MaxVolts).
+constexpr const char *WarnDc = "multimeter.warning_dc_v", *WarnAc = "multimeter.warning_ac_v";
 // A quoted key at p (moves past it and a following comma). False: not one.
 bool key(const char *&p, char *out, size_t size) {
     while (*p == ' ') ++p;
@@ -51,9 +54,9 @@ bool Engine::falconCommand(const Command &c) {
     const auto match = [&](const char *pattern) { return Header::matches(c.header, pattern); };
     if (match("SYSTem:FALCon:KEYS")) {
         if (!c.query) { error(-109); return true; }
-        char text[160]; size_t used = 0;
+        char text[224]; size_t used = 0;
         for (const auto &ch : Choices) used += size_t(std::snprintf(text + used, sizeof text - used, "\"%s\",", ch.path));
-        std::snprintf(text + used, sizeof text - used, "\"%s\"", ChargeOffset);
+        std::snprintf(text + used, sizeof text - used, "\"%s\",\"%s\",\"%s\"", ChargeOffset, WarnDc, WarnAc);
         reply("%s", text);
         return true;
     }
@@ -64,6 +67,12 @@ bool Engine::falconCommand(const Command &c) {
         reply("%s", text);
         return true;
     }
+    if (match("SYSTem:FALCon:DVM")) {
+        char text[160];
+        if (!c.query || !backend_.falconDvm(text, sizeof text)) { error(-109, c.query); return true; }
+        reply("%s", text);
+        return true;
+    }
     const bool options = match("SYSTem:FALCon:OPTions");
     if (!options && !match("SYSTem:FALCon:SET")) return false;
     const char *p = c.argument;
@@ -71,10 +80,12 @@ bool Engine::falconCommand(const Command &c) {
     if (!key(p, path, sizeof path)) { error(-109, c.query); return true; }
     const Choice *ch = choice(path);
     const bool charge = !std::strcmp(path, ChargeOffset);
-    if (!ch && !charge) { error(-224, c.query); return true; }
+    const int warn = !std::strcmp(path, WarnDc) ? 1 : !std::strcmp(path, WarnAc) ? 2 : 0; // 0: not a threshold.
+    if (!ch && !charge && !warn) { error(-224, c.query); return true; }
     if (options) {
         if (!c.query) { error(-109); return true; }
         if (charge) { reply("%d,%d", -250, 250); return true; }
+        if (warn) { reply("%d,%d", int(dmm::VoltageWarning::MinVolts), int(dmm::VoltageWarning::MaxVolts)); return true; }
         char text[96]; size_t used = 0; text[0] = 0;
         for (unsigned i = 0; i < ch->count; ++i) used += size_t(std::snprintf(text + used, sizeof text - used, "%s\"%s\"", i ? "," : "", ch->names[i]));
         reply("%s", text);
@@ -82,8 +93,15 @@ bool Engine::falconCommand(const Command &c) {
     }
     if (c.query) {
         if (*p) { error(-108, true); return true; }
-        if (charge) reply("%d", backend_.batteryChargeOffset());
+        if (warn) reply("%d", backend_.voltageWarning(warn == 2));
+        else if (charge) reply("%d", backend_.batteryChargeOffset());
         else reply("\"%s\"", ch->names[ch->value() % ch->count]);
+        return true;
+    }
+    if (warn) {
+        double value;
+        if (!Header::number(p, value) || value != double(int(value))) { error(-224); return true; }
+        if (const int e = backend_.voltageWarning(warn == 2, int(value))) error(int16_t(e));
         return true;
     }
     if (charge) {
