@@ -8,5 +8,6 @@ namespace openosc::falcon {
 uint8_t &pcScreen() { return pcMode().screen; }
 uint8_t &pcRefresh() { return pcMode().refresh; }
 uint8_t &profile() { return pcMode().profile; }
+uint8_t &dvm() { return pcMode().dvm; }
 #endif
 } // namespace openosc::falcon

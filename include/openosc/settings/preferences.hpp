@@ -33,12 +33,17 @@ inline constexpr unsigned PcScreenCount = 2, PcRefreshCount = 4;
 // channel, optional tooltips hidden. Full changes nothing back: the user restores what they want.
 inline constexpr const char *ProfileKeys[] = {"full", "lite"};
 inline constexpr unsigned ProfileCount = 2;
+// Scope DVM (display.dvm): big readouts over the waveform's foot, per channel: off, dc (Mean), rms, ac (AC RMS).
+inline constexpr const char *DvmKeys[] = {"off", "dc", "rms", "ac"};
+inline constexpr unsigned DvmCount = 4;
 #if defined(__arm__)
 uint8_t &pcScreen();
 uint8_t &pcRefresh();
 uint8_t &profile();
+uint8_t &dvm();
 #else
 inline uint8_t &profile() { static uint8_t value = 0; return value; }
+inline uint8_t &dvm() { static uint8_t value = 0; return value; }
 inline uint8_t &pcScreen() { static uint8_t value = 0; return value; }
 inline uint8_t &pcRefresh() { static uint8_t value = 0; return value; }
 #endif

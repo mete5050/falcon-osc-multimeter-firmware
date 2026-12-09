@@ -159,6 +159,13 @@ bool PreferencesJson::parse(const char *input, size_t bytes, Preferences &output
         if (i == falcon::ProfileCount) return false;
         falcon::profile() = uint8_t(i);
     }
+    { // Falcon: display.dvm; absent: off.
+        const char *name = indicators["dvm"].is<const char *>() ? indicators["dvm"].as<const char *>() : "off";
+        unsigned i = 0;
+        while (i < falcon::DvmCount && std::strcmp(name, falcon::DvmKeys[i])) ++i;
+        if (i == falcon::DvmCount) return false;
+        falcon::dvm() = uint8_t(i);
+    }
     { // power: the battery display trim (GitHub #107); absent in older files: none.
         int gain = 0, offset = 0;
         const auto power = root["power"].as<JsonObjectConst>();
@@ -336,6 +343,7 @@ size_t PreferencesJson::encode(const Preferences &values, char *output, size_t c
     document["display"]["pc_mode"] = falcon::PcScreenKeys[falcon::pcScreen() % falcon::PcScreenCount];
     document["display"]["pc_refresh"] = falcon::PcRefreshKeys[falcon::pcRefresh() % falcon::PcRefreshCount];
     document["display"]["profile"] = falcon::ProfileKeys[falcon::profile() % falcon::ProfileCount];
+    document["display"]["dvm"] = falcon::DvmKeys[falcon::dvm() % falcon::DvmCount];
     document["power"]["battery_gain_permille"] = int(values.batteryGainPermille);
     document["power"]["battery_offset_mv"] = int(values.batteryOffsetMv);
     if (falcon::batteryChargeOffsetMv) document["power"]["battery_charge_offset_mv"] = int(falcon::batteryChargeOffsetMv);

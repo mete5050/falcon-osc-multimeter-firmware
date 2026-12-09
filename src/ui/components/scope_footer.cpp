@@ -3,6 +3,8 @@
 #include "openosc/ui/scope/counter_estimate.hpp"
 #include "openosc/ui/scope/display_scale.hpp"
 #include "openosc/ui/scope/format.hpp"
+#include "openosc/settings/preferences.hpp"
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -11,6 +13,9 @@ namespace {
 using Layout = ScopeFooterLayout;
 // Shares of a channel's colour over the background: the panel's fill, its frame, a tag.
 constexpr uint8_t Fill = 28, Frame = 96, Tag = 140;
+// Falcon DVM: its box (a tag row over a numeric_32 line) and how much of the waveform it hides.
+constexpr int DvmLine = 34, DvmHeight = 13 + DvmLine - 4;
+constexpr lv_opa_t DvmShade = 190;
 uint32_t mix(uint32_t color, uint32_t background, uint8_t share) {
     return lv_color_to_u32(lv_color_mix(lv_color_hex(color), lv_color_hex(background), share)) & 0xffffff;
 }
@@ -39,6 +44,24 @@ void ScopeFooter::create(lv_obj_t *parent, const Theme &theme) {
         dot = box(root_);
         lv_obj_set_size(dot, Layout::PageDot, Layout::PageDot);
     }
+    // Falcon DVM: above the footer, over the waveform's foot (drawn past the footer: overflow visible).
+    lv_obj_add_flag(root_, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+    lv_obj_add_flag(parent, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
+    dvm_ = lv_obj_create(root_);
+    lv_obj_remove_style_all(dvm_);
+    lv_obj_set_scrollable(dvm_, false);
+    lv_obj_set_pos(dvm_, 0, -DvmHeight - 1);
+    lv_obj_set_size(dvm_, StatusBarLayout::Width, DvmHeight);
+    lv_obj_set_style_bg_opa(dvm_, DvmShade, 0);
+    for (unsigned p = 0; p < Panels; ++p) {
+        const int x = Layout::panel(int(p)).x;
+        Elements::label(dvm_, "", x + 2, 0); // Tag.
+        auto *value = Elements::label(dvm_, "", x, DvmHeight - DvmLine);
+        lv_obj_set_style_text_font(value, Elements::font(32), 0);
+        lv_obj_set_width(value, Layout::PanelWidth - 2);
+        lv_obj_set_style_text_align(value, LV_TEXT_ALIGN_RIGHT, 0);
+    }
+    lv_obj_set_hidden(dvm_, true);
     model_ = nullptr; resultValid_ = countersValid_ = false; indicator_ = {};
     replan(); paint();
 }
@@ -118,6 +141,7 @@ void ScopeFooter::paint() {
     case FooterPages::Kind::Spectrum: spectrumPage(); break;
     }
     for (auto &panel : panels_) panel.commit(count != 0);
+    dvmPaint();
     // A dot per page, the one on show bright; none when there is only one.
     const int top = (Layout::Height - int(count) * Layout::PageDotStep + (Layout::PageDotStep - Layout::PageDot)) / 2;
     for (unsigned i = 0; i < FooterPages::MaximumPages; ++i) {
@@ -234,5 +258,38 @@ void ScopeFooter::spectrumPage() {
     panels_[0].add(0, text, color);
     ReadoutText::fit("", true, (model_->spectrumFrequency(1000) - model_->spectrumFrequency(0)) / 10, "Hz", Layout::TextWidth, text, sizeof text, "/div");
     panels_[1].add(0, text, neutral());
+}
+} // namespace openosc::ui
+namespace openosc::ui {
+void ScopeFooter::dvmPaint() {
+    if (!dvm_) return;
+    const unsigned mode = falcon::dvm() % falcon::DvmCount;
+    const bool show = mode && model_ && model_->options().mode != plot::Mode::Spectrum;
+    lv_obj_set_hidden(dvm_, !show);
+    if (!show) return;
+    using M = scope::Measurement;
+    static constexpr M Kinds[] = {M::Mean, M::Mean, M::Rms, M::AcRms};
+    static constexpr const char *Tags[] = {"", "DC", "RMS", "AC RMS"};
+    lv_obj_set_style_bg_color(dvm_, lv_color_hex(theme_->background), 0);
+    for (unsigned c = 0; c < 2; ++c) {
+        const unsigned p = view_.slot(c); // The panel (left/right) this input is shown in.
+        auto *tag = lv_obj_get_child(dvm_, int32_t(2 * p));
+        auto *value = lv_obj_get_child(dvm_, int32_t(2 * p + 1));
+        const uint32_t color = channelColor(c);
+        char text[24];
+        std::snprintf(text, sizeof text, "CH%u %s", view_.number(c), Tags[mode]);
+        lv_label_set_text(tag, text);
+        lv_obj_set_style_text_color(tag, lv_color_hex(light(theme_->background) ? color : mix(color, theme_->background, Tag)), 0);
+        double v = 0;
+        const bool ok = enabled(c) && resultValid_ && result_.valid && result_.computed[c] && result_.values[c].value(Kinds[mode], v);
+        const double a = std::fabs(v);
+        if (!ok) std::snprintf(text, sizeof text, "----");
+        else if (a < 1) std::snprintf(text, sizeof text, "%.1fmV", v * 1e3);
+        else if (a < 10) std::snprintf(text, sizeof text, "%.3fV", v);
+        else if (a < 100) std::snprintf(text, sizeof text, "%.2fV", v);
+        else std::snprintf(text, sizeof text, "%.1fV", v);
+        lv_label_set_text(value, text);
+        lv_obj_set_style_text_color(value, lv_color_hex(indicator_.stale ? theme_->muted : color), 0);
+    }
 }
 } // namespace openosc::ui

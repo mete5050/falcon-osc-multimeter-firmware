@@ -47,10 +47,14 @@ private:
     void readoutPanel(unsigned panel);
     void scalesPage();
     void spectrumPage();
+    // Falcon DVM (display.dvm): big Mean/RMS/AC RMS per channel over the waveform's foot, in the
+    // channel colours; a box above the footer (its last child), shown while display.dvm is on.
+    void dvmPaint();
     // A panel's look: tinted in `color` (a channel's), or plain (theme grid) for no channel.
     void look(unsigned channel, const uint32_t *color);
     bool enabled(unsigned channel) const;
     uint32_t channelColor(unsigned channel) const;
+    lv_obj_t *dvm_ = nullptr; // Children: tag, value per panel.
     lv_obj_t *root_ = nullptr, *dots_[FooterPages::MaximumPages]{};
     FooterPanel panels_[Panels];
     const Theme *theme_ = nullptr;

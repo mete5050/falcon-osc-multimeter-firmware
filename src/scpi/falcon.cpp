@@ -23,6 +23,7 @@ constexpr Choice Choices[] = {
     {"display.pc_mode", falcon::PcScreenKeys, falcon::PcScreenCount, falcon::pcScreen},
     {"display.pc_refresh", falcon::PcRefreshKeys, falcon::PcRefreshCount, falcon::pcRefresh},
     {"display.profile", falcon::ProfileKeys, falcon::ProfileCount, falcon::profile},
+    {"display.dvm", falcon::DvmKeys, falcon::DvmCount, falcon::dvm},
 };
 constexpr const char *ChargeOffset = "power.battery_charge_offset_mv";
 // A quoted key at p (moves past it and a following comma). False: not one.
