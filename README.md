@@ -9,6 +9,30 @@ It is based on OpenOSC 0.23.20 and adds the changes below. Current version: `0.2
 | ![Scope Analyze](docs/falcon/scope-analyze.png) | ![DMM HOLD](docs/falcon/dmm-hold.png) | ![Generator menu](docs/falcon/generator-menu.png) |
 | ![Scope menu](docs/falcon/scope-menu.png) | ![DMM menu](docs/falcon/dmm-menu.png) | |
 
+
+## Screenshots
+
+### Oscilloscope
+| | | |
+|---|---|---|
+| ![](docs/falcon/scope-2.png)<br>Scope, two channels | ![](docs/falcon/scope-falcon-bird.png)<br>Falcon bird in the top bar | ![](docs/falcon/scope-colors.png)<br>CH1 red, CH2 white |
+| ![](docs/falcon/scope-signal.png)<br>Generator on: GEN tag | ![](docs/falcon/scope-f1-scale.png)<br>F1: scale | ![](docs/falcon/scope-f2-position.png)<br>F2: position |
+| ![](docs/falcon/scope-f3-trigger.png)<br>F3: trigger | ![](docs/falcon/scope-analyze-2.png)<br>Analyze menu | ![](docs/falcon/scope-menu-2.png)<br>Channel menu |
+| ![](docs/falcon/scope-menu-page2.png)<br>Menu, page 2 | | |
+
+### Multimeter
+| | | |
+|---|---|---|
+| ![](docs/falcon/dmm-f1-volts.png)<br>Volts | ![](docs/falcon/dmm-f2-ohms.png)<br>Resistance and continuity | ![](docs/falcon/dmm-f3-amps.png)<br>Amps |
+| ![](docs/falcon/dmm-f4-milliamps.png)<br>Milliamps | ![](docs/falcon/dmm-temperature-2.png)<br>Temperature with trend | ![](docs/falcon/dmm-rel.png)<br>REL (relative) |
+| ![](docs/falcon/dmm-manual-range.png)<br>Manual range | ![](docs/falcon/dmm-menu-2.png)<br>Settings menu | ![](docs/falcon/dmm-menu-3.png)<br>Settings menu, more |
+| ![](docs/falcon/dmm-long-menu.png)<br>System settings | | |
+
+### Signal generator
+| | | |
+|---|---|---|
+| ![](docs/falcon/generator-2.png)<br>Generator | ![](docs/falcon/generator-menu-2.png)<br>Wave and parameters | ![](docs/falcon/generator-menu-3.png)<br>Output settings |
+
 ## What Falcon adds
 - **Falcon look:** dark theme, Falcon logo at boot and in the top bars, CH1 red, CH2 white.
 - **Scope DVM:** large readouts in the channel colours (DC mean, RMS or AC RMS).
