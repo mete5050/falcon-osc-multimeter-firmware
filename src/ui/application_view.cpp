@@ -30,6 +30,7 @@ constexpr lv_image_dsc_t falconMask(const uint8_t *alpha) { // constexpr: in fla
 }
 constexpr lv_image_dsc_t FalconAccent = falconMask(ui::falcon_logo::Accent), FalconInk = falconMask(ui::falcon_logo::Ink);
 constexpr int FalconLogoX = ui::StatusBarLayout::Fps.x - ui::StatusBarLayout::Gap - ui::falcon_logo::Width;
+constexpr int FalconBirdWidth = 18; // The bird in Accent: columns 0..17.
 lv_obj_t *falconLayer(lv_obj_t *parent, const lv_image_dsc_t *image, uint32_t color) {
     auto *object = lv_image_create(parent);
     lv_image_set_src(object, image);
@@ -154,8 +155,14 @@ void ApplicationView::refreshIndicators() {
     placeFps();
     placeClock();
     const bool logo = !scope && !bodeHeader_ && Layout::clear(statusRight_, {FalconLogoX, ui::falcon_logo::Width});
+    // Falcon: the Scope's bar has no room for the word; the bird alone (the accent mask's first 18
+    // columns) sits in the counter's place while the counter is off.
+    const bool bird = scope && !bodeHeader_ && !(fpsWanted_ && Layout::clear(statusRight_, Layout::Fps));
     if (falconInk_) lv_obj_set_hidden(falconInk_, !logo);
-    if (falconAccent_) lv_obj_set_hidden(falconAccent_, !logo);
+    if (falconAccent_) {
+        lv_obj_set_x(falconAccent_, bird ? Layout::Usb.x - Layout::Gap - FalconBirdWidth : FalconLogoX);
+        lv_obj_set_hidden(falconAccent_, !logo && !bird);
+    }
 }
 void ApplicationView::raiseStatusIndicator(lv_obj_t *indicator) {
     if (previewMenuIndex_ < 0) lv_obj_move_foreground(indicator);
