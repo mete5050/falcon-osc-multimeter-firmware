@@ -39,7 +39,8 @@ TextId MeterProperties::nameId(unsigned row) const {
                                   T::MeterStatistics, T::MeterBarGraph, T::MeterBarUnit, T::MeterRelative, T::HoldRow, T::VoltageWarningRow,
                                   T::MeterResetStatistics,
                                   T::MeterCsvLogging, T::MeterSessionLog, T::MeterThermocoupleType, T::MeterJunctionSource, T::MeterManualJunction,
-                                  T::MeterTemperatureUnits, T::Count /* FalconLimit: name() */, T::MeterSerial};
+                                  T::MeterTemperatureUnits, T::Count /* FalconLimit: name() */, T::MeterSerial, T::MeterDiodeTones};
+    static_assert(sizeof names / sizeof *names == Count);
     return row < Count ? names[row] : T::Count;
 }
 void MeterProperties::name(unsigned row, char *output, size_t capacity) const {
@@ -74,6 +75,7 @@ unsigned MeterProperties::option(unsigned row) const {
         const auto &limit = falcon::meterLimit();
         return limit.enabled() && limit.preset() >= 0 ? unsigned(limit.preset()) + 1 : limit_;
     }
+    case DiodeTones: return diodeTones_;
     case ThermocoupleType: return unsigned(temperature_.type);
     case JunctionSource: return unsigned(temperature_.source);
     case TemperatureUnit: return temperature_.fahrenheit;
@@ -162,6 +164,7 @@ bool MeterProperties::choose(unsigned row, unsigned index) {
     case Logging: logging_ = index; break;
     case SerialOutput: serial_ = index; break;
     case FalconLimit: limit_ = index; break;
+    case DiodeTones: diodeTones_ = index; break;
     case ThermocoupleType: temperature_.type = dmm::ThermocoupleType(index); break;
     case JunctionSource: temperature_.source = dmm::JunctionSource(index); break;
     case TemperatureUnit: temperature_.fahrenheit = index != 0; break;
