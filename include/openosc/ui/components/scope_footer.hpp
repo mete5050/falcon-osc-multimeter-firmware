@@ -18,7 +18,7 @@ public:
     // The colours to paint with (a Scope appearance's theme, whose contents may change in place):
     // repainted at once, the readouts, page and record state kept.
     void theme(const Theme &theme) { theme_ = &theme; paint(); }
-    void visible(bool value) { lv_obj_set_hidden(root_, !value); }
+    void visible(bool value) { lv_obj_set_hidden(root_, !value); dvmPaint(); }
     // Swap CH1/CH2 (plot::ChannelView): each input's panel, colour and number; repainted at once.
     void view(const plot::ChannelView &view);
     void clear(); // No frame on display: no scales, values or state.

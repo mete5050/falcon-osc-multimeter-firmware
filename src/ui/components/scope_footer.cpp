@@ -44,10 +44,8 @@ void ScopeFooter::create(lv_obj_t *parent, const Theme &theme) {
         dot = box(root_);
         lv_obj_set_size(dot, Layout::PageDot, Layout::PageDot);
     }
-    // Falcon DVM: above the footer, over the waveform's foot (drawn past the footer: overflow visible).
-    lv_obj_add_flag(root_, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-    lv_obj_add_flag(parent, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-    dvm_ = lv_obj_create(root_);
+    // Falcon DVM: a child of the screen, made after the waveform (over it) and before any menu (under it).
+    dvm_ = lv_obj_create(lv_obj_get_parent(parent));
     lv_obj_remove_style_all(dvm_);
     lv_obj_set_scrollable(dvm_, false);
     lv_obj_set_pos(dvm_, 0, -DvmHeight - 1);
@@ -264,13 +262,14 @@ namespace openosc::ui {
 void ScopeFooter::dvmPaint() {
     if (!dvm_) return;
     const unsigned mode = falcon::dvm() % falcon::DvmCount;
-    const bool show = mode && model_ && model_->options().mode != plot::Mode::Spectrum;
+    const bool show = mode && model_ && model_->options().mode != plot::Mode::Spectrum && !lv_obj_has_flag(root_, LV_OBJ_FLAG_HIDDEN);
     lv_obj_set_hidden(dvm_, !show);
     if (!show) return;
     // The readouts row is at the top in some layouts, at the foot in others: the box goes on the plot's side.
-    lv_area_t at;
+    lv_area_t at, screen;
     lv_obj_get_coords(root_, &at);
-    lv_obj_set_y(dvm_, at.y1 < 120 ? Layout::Height + 1 : -DvmHeight - 1);
+    lv_obj_get_coords(lv_obj_get_parent(dvm_), &screen);
+    lv_obj_set_pos(dvm_, at.x1 - screen.x1, (at.y1 < 120 ? at.y2 + 2 : at.y1 - DvmHeight - 1) - screen.y1);
     using M = scope::Measurement;
     static constexpr M Kinds[] = {M::Mean, M::Mean, M::Rms, M::AcRms};
     static constexpr const char *Tags[] = {"", "DC", "RMS", "AC RMS"};
