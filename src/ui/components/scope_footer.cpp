@@ -267,6 +267,10 @@ void ScopeFooter::dvmPaint() {
     const bool show = mode && model_ && model_->options().mode != plot::Mode::Spectrum;
     lv_obj_set_hidden(dvm_, !show);
     if (!show) return;
+    // The readouts row is at the top in some layouts, at the foot in others: the box goes on the plot's side.
+    lv_area_t at;
+    lv_obj_get_coords(root_, &at);
+    lv_obj_set_y(dvm_, at.y1 < 120 ? Layout::Height + 1 : -DvmHeight - 1);
     using M = scope::Measurement;
     static constexpr M Kinds[] = {M::Mean, M::Mean, M::Rms, M::AcRms};
     static constexpr const char *Tags[] = {"", "DC", "RMS", "AC RMS"};
