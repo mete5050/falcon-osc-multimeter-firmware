@@ -101,6 +101,20 @@ void full(const Colors &c, const char *reading, const char *host) {
     text(f, "ANY KEY: BACK TO THE METER", 226, 1, rgb565(c.muted));
     clean(f);
 }
+void standby(const Colors &c, const char *reading) {
+    uint16_t *f = shown();
+    fill(f, 0, 0, W, H, rgb565(c.background));
+    namespace l = ui::falcon_logo;
+    const int lx = (W - l::Width * 2) / 2;
+    mask2x(f, l::Ink, lx, 22, rgb565(c.foreground));
+    mask2x(f, l::Accent, lx, 22, rgb565(c.accent));
+    text(f, "STANDBY", 70, 3, rgb565(c.accent));
+    text(f, "SAVING BATTERY", 100, 2, rgb565(c.muted));
+    fill(f, 40, 124, W - 80, 1, rgb565(c.accent));
+    drawLines(f, c, reading, "");
+    text(f, "ANY KEY: WAKE UP", 226, 1, rgb565(c.muted));
+    clean(f);
+}
 void lines(const Colors &c, const char *reading, const char *host) {
     uint16_t *f = shown();
     drawLines(f, c, reading, host);

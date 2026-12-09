@@ -21,9 +21,9 @@ struct IdleSettings {
     Wake wake=Wake::Off;
     bool meterWakes() const { return wake==Wake::Meter || wake==Wake::Both; }
     bool scopeWakes() const { return wake==Wake::Scope || wake==Wake::Both; }
-    static constexpr uint32_t BacklightChoices[]={0,30,60,120}; // backlightSeconds: Off or these.
+    static constexpr uint32_t BacklightChoices[]={0,30,60,120,600}; // backlightSeconds: Off or these. Falcon: 600 (10 min) also shows the standby card.
     static constexpr uint32_t DimLevels[]={0,5,10,15,20,25};
-    static constexpr uint32_t OffChoices[]={0,15,30,60}, LegacyOff[]={1,10,120};
+    static constexpr uint32_t OffChoices[]={0,15,30,45,60}, LegacyOff[]={1,10,120};
     static bool legacyOff(uint32_t minutes) { for (uint32_t m : LegacyOff) if (m==minutes) return true; return false; }
     // The next offered auto-off up (direction>0) or down, from any accepted value: a legacy value
     // moves to the nearest offered one in that direction (never to a shorter one going up), wrapping

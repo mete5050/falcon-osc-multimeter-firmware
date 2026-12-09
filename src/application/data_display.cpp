@@ -325,6 +325,10 @@ void ApplicationController::displayData(uint32_t now) {
         const double charge = meter.charge().coulombs(); // The charge remains live when the main digits are held.
         // The voltage on the probes now, whatever the digits hold (a HOLD, a selection under way).
         const bool warning = meterWarning_.update(prefs_.meter.voltageWarning, meter.latest());
+        if (warning && !lastMeterWarning_) { // Falcon: a long beep as the warning starts (the Wireless Module's buzzer; none without it).
+            static constexpr companion::BuzzerNote Alarm[] = {{2400, 600}, {0, 150}, {2400, 600}, {0, 150}, {2400, 1500}};
+            companion::link().playBuzzer(Alarm, sizeof Alarm / sizeof *Alarm, true);
+        }
         if (dataRefresh_ || lastMeterSequence_ != reading.sequence || lastMeterGaugeSequence_ != gauge.sequence || lastMeterSelecting_ != selecting ||
             lastMeterHold_ != meter.holding() || lastMeterStatus_ != status || lastMeterCharge_ != charge || lastMeterWarning_ != warning) {
             const ui::MeterContext context{&meter.statistics(), &meter.history(), &meter.relative(), prefs_.meter.display,

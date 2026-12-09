@@ -255,7 +255,7 @@ void ApplicationController::serviceMcuTemperature(uint32_t now) {
             if (uiReady_) { view_.service(now); render(); }
         } else {
             if (InputService::take(input)) {
-                if (pcShown_) { falcon::pcMode().dismissed = true; servicePcMode(now); } // Falcon: a key ends PC mode (and keeps it ended), nothing else.
+                if (pcShown_) { if (!pcStandby_) falcon::pcMode().dismissed = true; servicePcMode(now); } // Falcon: a key ends PC mode (and keeps it ended), nothing else.
                 else { onKeys(input.events,now); refreshSoftKeys(); } // Captions follow at once.
             }
             if (data_.parallel() && (!uiReady_ || state_.mode != MeasurementMode::Oscilloscope)) {
@@ -303,7 +303,12 @@ PcMode &pcMode() { return pcModeStorage; }
 void ApplicationController::servicePcMode(uint32_t now) {
     auto &pc = falcon::pcMode();
     if (pc.requested && !pc.alive(now)) pc.off(); // No heartbeat for TimeoutMs: a key's dismissal ends too.
-    const bool show = uiReady_ && pc.active(now) && !meterWarning_.on() && shutdown_ == Shutdown::None;
+    // Falcon standby: dimmed after the 10 min idle choice, the card stands in for LVGL (least power).
+    const bool standby = dimmed_ && prefs_.idle.backlightSeconds >= 600;
+    const bool show = uiReady_ && (pc.active(now) || standby) && !meterWarning_.on() && shutdown_ == Shutdown::None;
+    const bool card = standby && !pc.active(now); // PC mode wins over standby.
+    if (show && pcShown_ && card != pcStandby_) pcDrawn_ = false; // PC card <-> standby card: drawn again.
+    pcStandby_ = card;
     if (show == pcShown_) return;
     pcShown_ = show;
     if (show) {
@@ -320,7 +325,7 @@ void ApplicationController::servicePcMode(uint32_t now) {
 // redrawn, at display.pc_refresh, or at once when the host's text changes.
 void ApplicationController::pcRender(uint32_t now) {
     const auto &pc = falcon::pcMode();
-    if (falcon::pcScreen() == uint8_t(falcon::PcScreen::Off)) {
+    if (!pcStandby_ && falcon::pcScreen() == uint8_t(falcon::PcScreen::Off)) {
         if (!pcDrawn_) { PowerControl::backlight(false); pcDrawn_ = true; }
         return;
     }
@@ -333,6 +338,13 @@ void ApplicationController::pcRender(uint32_t now) {
     for (const char *c = pc.text; *c; ++c) hash = (hash ^ uint8_t(*c)) * 16777619u;
     const auto &theme = activeTheme();
     const falcon::pc_screen::Colors colors{theme.background, theme.foreground, theme.accent, theme.muted};
+    if (pcStandby_) {
+        if (!pcDrawn_ || uint32_t(now - pcDrawAt_) >= 2000) {
+            if (!pcDrawn_) falcon::pc_screen::standby(colors, reading); else falcon::pc_screen::lines(colors, reading, "");
+            pcDrawn_ = true; pcDrawAt_ = now;
+        }
+        return;
+    }
     if (!pcDrawn_) {
         falcon::pc_screen::full(colors, reading, pc.text);
         pcDrawn_ = true; pcDrawAt_ = now; pcTextHash_ = hash;
