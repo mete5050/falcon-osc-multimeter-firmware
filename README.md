@@ -32,9 +32,13 @@ The analog dial view. Every page has the Falcon logo in the top bar.
 | ![](docs/falcon/generator-frequency.png)<br>Frequency editor: unit, step, draft | ![](docs/falcon/generator-parameters.png)<br>Parameters: duty, level, square output |
 
 ### Falcon Panel (PC)
-The browser panel connects over USB with no drivers. It is based on [OpenOSC Panel](https://github.com/Fyfar/openosc-panel) 0.41.0 and adds the Falcon theme with the same channel colours as the meter, plus pages for power, tests, records and every device setting.
+The browser panel connects over USB with no drivers. It is based on [OpenOSC Panel](https://github.com/Fyfar/openosc-panel) 0.41.0 and adds the Falcon theme with the same channel colours as the meter, plus pages for tests, records and settings.
 
-![Falcon Panel: connect screen](docs/falcon/panel-connect.jpg)
+| | |
+|---|---|
+| ![](docs/falcon/panel-scope.jpg)<br>Oscilloscope: 1 kHz square from the generator on CH1 | ![](docs/falcon/panel-multimeter.jpg)<br>Multimeter: live reading, functions and range |
+| ![](docs/falcon/panel-generator.jpg)<br>Generator: waveform, frequency and output | ![](docs/falcon/panel-bode.jpg)<br>Bode: frequency-response sweep |
+| ![](docs/falcon/panel-connect.jpg)<br>Connect screen | |
 
 ## What Falcon adds
 - **Falcon look:** dark theme, Falcon logo at boot and in the top bars, CH1 red, CH2 white.
