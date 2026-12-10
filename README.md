@@ -1,37 +1,40 @@
 # Falcon OSC: multimeter firmware
 
 **A fork of [OpenOSC](https://github.com/bve/OpenOSC) for the ZT703S handheld oscilloscope-multimeter.**
-It is based on OpenOSC 0.23.20 and adds the changes below. Current version: `0.23.20-falcon.16`.
+It is based on OpenOSC 0.23.20 and adds the changes below. Current version: `0.23.20-falcon.20`.
 
-| Oscilloscope | Multimeter | Signal generator |
-|---|---|---|
-| ![Scope](docs/falcon/scope.png) | ![Multimeter](docs/falcon/dmm-temperature.png) | ![Generator](docs/falcon/generator.png) |
-| ![Scope Analyze](docs/falcon/scope-analyze.png) | ![DMM HOLD](docs/falcon/dmm-hold.png) | ![Generator menu](docs/falcon/generator-menu.png) |
-| ![Scope menu](docs/falcon/scope-menu.png) | ![DMM menu](docs/falcon/dmm-menu.png) | |
+All screenshots below were taken from a ZT703S running this firmware (320×240 screen, scaled 3×).
 
+![Oscilloscope: 1 kHz square wave from the built-in generator](docs/falcon/scope.png)
 
 ## Screenshots
 
 ### Oscilloscope
+CH1 is red and CH2 is white. The probe is on the generator output: a 1 kHz square wave.
+
 | | | |
 |---|---|---|
-| ![](docs/falcon/scope-2.png)<br>Scope, two channels | ![](docs/falcon/scope-falcon-bird.png)<br>Falcon bird in the top bar | ![](docs/falcon/scope-colors.png)<br>CH1 red, CH2 white |
-| ![](docs/falcon/scope-signal.png)<br>Generator on: GEN tag | ![](docs/falcon/scope-f1-scale.png)<br>F1: scale | ![](docs/falcon/scope-f2-position.png)<br>F2: position |
-| ![](docs/falcon/scope-f3-trigger.png)<br>F3: trigger | ![](docs/falcon/scope-analyze-2.png)<br>Analyze menu | ![](docs/falcon/scope-menu-2.png)<br>Channel menu |
-| ![](docs/falcon/scope-menu-page2.png)<br>Menu, page 2 | | |
+| ![](docs/falcon/scope-1v.png)<br>1 kHz square wave at 1 V/div, with frequency, Vpp, RMS and duty | ![](docs/falcon/scope-trigger-menu.png)<br>Trigger menu: type, source, edge, level, mode | ![](docs/falcon/scope-channel-menu.png)<br>Channel menu: coupling, probe, scale |
+| ![](docs/falcon/scope-channel-menu-2.png)<br>Channel menu, page 2: analog zero, invert, trace brightness | ![](docs/falcon/scope-analyze-menu.png)<br>Analyze menu: display, measurements, cursors, layout, colours | ![](docs/falcon/scope-analyze-actions.png)<br>Analyze actions: FFT, center channels, reset pan, Bode |
 
 ### Multimeter
+The analog dial view. Every page has the Falcon logo in the top bar.
+
 | | | |
 |---|---|---|
-| ![](docs/falcon/dmm-f1-volts.png)<br>Volts | ![](docs/falcon/dmm-f2-ohms.png)<br>Resistance and continuity | ![](docs/falcon/dmm-f3-amps.png)<br>Amps |
-| ![](docs/falcon/dmm-f4-milliamps.png)<br>Milliamps | ![](docs/falcon/dmm-temperature-2.png)<br>Temperature with trend | ![](docs/falcon/dmm-rel.png)<br>REL (relative) |
-| ![](docs/falcon/dmm-manual-range.png)<br>Manual range | ![](docs/falcon/dmm-menu-2.png)<br>Settings menu | ![](docs/falcon/dmm-menu-3.png)<br>Settings menu, more |
-| ![](docs/falcon/dmm-long-menu.png)<br>System settings | | |
+| ![](docs/falcon/dmm-volts.png)<br>DC volts | ![](docs/falcon/dmm-ohms.png)<br>Resistance | ![](docs/falcon/dmm-amps.png)<br>DC amps |
+| ![](docs/falcon/dmm-milliamps.png)<br>DC milliamps | ![](docs/falcon/dmm-hold.png)<br>HOLD | ![](docs/falcon/dmm-menu.png)<br>Measurement menu: range, display, colours, digits |
 
 ### Signal generator
-| | | |
-|---|---|---|
-| ![](docs/falcon/generator-2.png)<br>Generator | ![](docs/falcon/generator-menu-2.png)<br>Wave and parameters | ![](docs/falcon/generator-menu-3.png)<br>Output settings |
+| | |
+|---|---|
+| ![](docs/falcon/generator.png)<br>Generator: 1 kHz sine with a live preview | ![](docs/falcon/generator-wave-menu.png)<br>Waveform menu |
+| ![](docs/falcon/generator-frequency.png)<br>Frequency editor: unit, step, draft | ![](docs/falcon/generator-parameters.png)<br>Parameters: duty, level, square output |
+
+### Falcon Panel (PC)
+The browser panel connects over USB with no drivers. It is based on [OpenOSC Panel](https://github.com/Fyfar/openosc-panel) 0.41.0 and adds the Falcon theme with the same channel colours as the meter, plus pages for power, tests, records and every device setting.
+
+![Falcon Panel: connect screen](docs/falcon/panel-connect.jpg)
 
 ## What Falcon adds
 - **Falcon look:** dark theme, Falcon logo at boot and in the top bars, CH1 red, CH2 white.
