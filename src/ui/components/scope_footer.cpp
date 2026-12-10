@@ -287,10 +287,14 @@ void ScopeFooter::dvmPaint() {
         const bool ok = enabled(c) && resultValid_ && result_.valid && result_.computed[c] && result_.values[c].value(Kinds[mode], v);
         const double a = std::fabs(v);
         if (!ok) std::snprintf(text, sizeof text, "----");
-        else if (a < 1) std::snprintf(text, sizeof text, "%.1fmV", v * 1e3);
-        else if (a < 10) std::snprintf(text, sizeof text, "%.3fV", v);
-        else if (a < 100) std::snprintf(text, sizeof text, "%.2fV", v);
-        else std::snprintf(text, sizeof text, "%.1fV", v);
+        else { // Whole numbers only: the firmware's printf has no %f (newlib-nano).
+            const bool milli = a < 1;
+            const unsigned decimals = milli ? 1 : a < 10 ? 3 : a < 100 ? 2 : 1;
+            long scale = 1;
+            for (unsigned i = 0; i < decimals; ++i) scale *= 10;
+            const long units = std::lround((milli ? a * 1e3 : a) * double(scale));
+            std::snprintf(text, sizeof text, "%s%ld.%0*ld%s", v < 0 ? "-" : "", units / scale, int(decimals), units % scale, milli ? "mV" : "V");
+        }
         lv_label_set_text(value, text);
         lv_obj_set_style_text_color(value, lv_color_hex(indicator_.stale ? theme_->muted : color), 0);
     }
