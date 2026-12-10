@@ -121,7 +121,7 @@ void ScreenHost::build(lv_obj_t *parent, const Theme &theme) {
     waveform_.colors(theme);
     waveform_.configure(theme.plot);
     waveform_.clear();
-    scopeFooter_.raise(); // Falcon DVM: over the waveform, made after it; menus opened later stay over it.
+    scopeFooter_.raise(root_); // Falcon DVM: over the waveform, made after it; menus opened later stay over it.
 }
 void ScreenHost::activate(MeasurementMode mode) {
     mode_ = mode; // First: theme() follows the mode.
@@ -158,6 +158,7 @@ void ScreenHost::activate(MeasurementMode mode) {
     lv_obj_set_style_text_font(status, Elements::font(12), 0);
     lv_obj_set_hidden(status, false);
     lv_obj_move_foreground(chrome_);
+    scopeFooter_.raise(root_); // Falcon DVM: back over the elements apply() raised.
     // One soft-key bar on every screen: the theme's y (the DMM and the Scope place it by their order).
     buttons(theme.elements[unsigned(mode)][unsigned(ElementId::Parameters)].y);
     paintScope();
