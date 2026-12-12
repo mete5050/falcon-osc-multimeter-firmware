@@ -1,7 +1,7 @@
 # Falcon OSC: multimeter firmware
 
 **A fork of [OpenOSC](https://github.com/bve/OpenOSC) for the ZT703S handheld oscilloscope-multimeter.**
-It is based on OpenOSC 0.23.20 and adds the changes below. Current version: `0.23.20-falcon.20`.
+It is based on OpenOSC 0.23.20 and adds the changes below. Current version: `0.23.20-falcon.22`.
 
 All screenshots below were taken from a ZT703S running this firmware (320×240 screen, scaled 3×).
 
@@ -16,14 +16,16 @@ CH1 is red and CH2 is white. The probe is on the generator output: a 1 kHz squar
 |---|---|---|
 | ![](docs/falcon/scope-1v.png)<br>1 kHz square wave at 1 V/div, with frequency, Vpp, RMS and duty | ![](docs/falcon/scope-trigger-menu.png)<br>Trigger menu: type, source, edge, level, mode | ![](docs/falcon/scope-channel-menu.png)<br>Channel menu: coupling, probe, scale |
 | ![](docs/falcon/scope-channel-menu-2.png)<br>Channel menu, page 2: analog zero, invert, trace brightness | ![](docs/falcon/scope-analyze-menu.png)<br>Analyze menu: display, measurements, cursors, layout, colours | ![](docs/falcon/scope-analyze-actions.png)<br>Analyze actions: FFT, center channels, reset pan, Bode |
+| ![](docs/falcon/scope-dvm.png)<br>Scope DVM: the DC mean of CH1 in large digits (no signal connected, CH2 off) | | |
 
 ### Multimeter
-The analog dial view. Every page has the Falcon logo in the top bar.
+Mostly the analog dial view. Every page has the Falcon logo in the top bar.
 
 | | | |
 |---|---|---|
 | ![](docs/falcon/dmm-volts.png)<br>DC volts | ![](docs/falcon/dmm-ohms.png)<br>Resistance | ![](docs/falcon/dmm-amps.png)<br>DC amps |
 | ![](docs/falcon/dmm-milliamps.png)<br>DC milliamps | ![](docs/falcon/dmm-hold.png)<br>HOLD | ![](docs/falcon/dmm-menu.png)<br>Measurement menu: range, display, colours, digits |
+| ![](docs/falcon/dmm-clock.png)<br>Digital view with trend, and the clock in the top bar | | |
 
 ### Signal generator
 | | |
@@ -44,6 +46,9 @@ The browser panel connects over USB with no drivers. It is based on [OpenOSC Pan
 - **Falcon look:** dark theme, Falcon logo at boot and in the top bars, CH1 red, CH2 white.
 - **Scope DVM:** large readouts in the channel colours (DC mean, RMS or AC RMS).
   Turn it on with `SYST:FALC:SET "display.dvm","dc"` (`off`, `dc`, `rms` or `ac`).
+- **Clock:** Falcon Panel can set the time and time zone with `SYST:FALC:TIME <UTC seconds>,<zone minutes>`.
+  HH:MM shows in the multimeter and generator top bars and on the standby card, and saved files get real dates.
+  The time is lost at power-off unless the board has a working 32.768 kHz crystal and a backup supply; the test unit has no working crystal.
 - **PC mode:** while Falcon Panel drives the meter, the screen shows a still "CONNECTED TO PC" card.
   This screen draws far less power than the full interface.
 - **Standby:** choose the 10 min backlight timeout and the screen dims to a still "STANDBY" card.
@@ -59,7 +64,7 @@ The browser panel connects over USB with no drivers. It is based on [OpenOSC Pan
 2. Delete any old `.OSC` file in `openosc/UPDATE/` and copy the new one there.
 3. Pick the file in the list and confirm with **MENU**.
 
-Recovery and the factory calibration area are not changed. The ZOYI logo at power-on is drawn by the factory bootloader, which Falcon never writes to.
+Recovery and the factory calibration area are not changed. The ZOYI logo at power-on appears to come from the factory bootloader, which Falcon never writes to.
 Use it at your own risk, as with OpenOSC. Licence: GPL-3.0, same as OpenOSC. All credit for the base firmware goes to the OpenOSC authors.
 
 ---
