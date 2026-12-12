@@ -220,6 +220,9 @@ public:
     // Falcon: SYST:FALC:STOR? (disk diagnosis): the text of its reply; false: none (tests).
     virtual bool falconStorage(char *, size_t) { return false; }
     virtual bool falconDvm(char *, size_t) { return false; } // SYST:FALC:DVM? (diagnostics)
+    // SYST:FALC:TIME: UTC seconds and the zone in minutes; 0 or an SCPI error. The reply: "utc,minutes,<RtcClock>".
+    virtual int falconTime(uint32_t /*utc*/, int /*minutes*/) { return -241; }
+    virtual bool falconTime(char *, size_t) { return false; }
     virtual void falconLite() {} // Falcon §11.5: display.profile set to lite: apply the light look.
     virtual void falconSettingsChanged() {} // Falcon §11.3: a falcon:: setting changed over SCPI (saved as the menu's are).
     // The Recovery in flash acts on an install request (SYST:RECovery:INSTall?).

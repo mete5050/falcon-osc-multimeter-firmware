@@ -4,6 +4,7 @@
 #include "openosc/platform/usb_trace.hpp"
 #include "openosc/platform/clocks.hpp"
 #include "openosc/platform/power.hpp"
+#include "openosc/platform/rtc_clock.hpp"
 #include "openosc/display/display.hpp"
 #include "openosc/application/controller.hpp"
 #include "openosc/application/boot_guard.hpp"
@@ -33,6 +34,7 @@ int main() {
     const bool bootFrame = Display::takeBootFrame();
     if (!Board::initialize(bootFrame)) Watchdog::fatal(boot_diagnostics.error);
     BootTiming::mark(BootTiming::Start);
+    RtcClock::begin();
     BatteryMonitor battery;
     battery.initialize(); // Also configures the shared ADC12 clock.
     McuTemperature mcuTemperature;

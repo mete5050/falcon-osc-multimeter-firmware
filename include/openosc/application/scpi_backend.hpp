@@ -105,6 +105,8 @@ public:
     void falconLite() override;
     bool falconStorage(char *text, size_t size) override;
     bool falconDvm(char *text, size_t size) override;
+    int falconTime(uint32_t utc, int minutes) override;
+    bool falconTime(char *text, size_t size) override;
     int uploadData(const char *name, uint32_t offset, const uint8_t *data, size_t size) override;
     int uploadEnd(uint32_t &bytes, uint32_t &crc) override;
     uint32_t coreMhz() const override;

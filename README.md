@@ -59,7 +59,7 @@ The browser panel connects over USB with no drivers. It is based on [OpenOSC Pan
 2. Delete any old `.OSC` file in `openosc/UPDATE/` and copy the new one there.
 3. Pick the file in the list and confirm with **MENU**.
 
-Recovery and the factory calibration area are not changed. The ZOYI logo at power-on comes from Recovery.
+Recovery and the factory calibration area are not changed. The ZOYI logo at power-on is drawn by the factory bootloader, which Falcon never writes to.
 Use it at your own risk, as with OpenOSC. Licence: GPL-3.0, same as OpenOSC. All credit for the base firmware goes to the OpenOSC authors.
 
 ---

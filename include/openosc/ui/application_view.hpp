@@ -104,6 +104,7 @@ public:
     // in the Scope: left of the battery (StatusBarLayout::clock), the glyph unless no profile runs;
     // LVGL is touched only when the letter, ink, slot or visibility changes.
     void clockProfile(bool enabled, uint32_t mode);
+    void clockTime(uint32_t local); // Falcon: HH:MM in the DMM and generator bars; 0: hidden.
     lv_obj_t *clockGlyph() const { return clock_; } // Tests: its place and visibility.
     WaveformWidget &waveform() { return host_.waveform(); }
     const WaveformWidget &waveform() const { return host_.waveform(); }

@@ -176,6 +176,7 @@ void ApplicationController::displayData(uint32_t now) {
     } else if (rolled || counterStale_) { view_.fps(prefs_.showFps != 0, fps_); counterStale_ = false; }
     view_.generatorActive(data_.generator().enabled());
     if (ClockControl::changes() != clockChanges_) { clockChanges_ = ClockControl::changes(); clockMode_ = ClockControl::activeMode(); }
+    view_.clockTime(companion::link().localTime(now));
     view_.clockProfile(prefs_.clockIndicator != 0, clockMode_); // Redraws only on a change of its own.
     // The DAC stream halves the capture's maximum rate: said once as it starts (output on, PWM to DAC,
     // a Dedicated square below 1 kHz, a startup restore); the Scope's GEN note keeps ", ADC max /2".

@@ -20,6 +20,7 @@
 #include "openosc/storage/open_readers.hpp"
 #include "openosc/platform/recovery_request.hpp"
 #include "openosc/companion/link.hpp"
+#include "openosc/platform/rtc_clock.hpp"
 
 namespace openosc {
 InstrumentBackend::InstrumentBackend(ApplicationController &application)
@@ -262,6 +263,27 @@ bool InstrumentBackend::falconStorage(char *text, size_t size) {
         (unsigned long)boot_diagnostics.flashStatus, a.fs_.mounted() ? 1 : 0, int(a.fs_.result()), int(a.fs_.layoutResult()),
         (unsigned long)a.fs_.freeBytes(), unsigned(a.fs_.device().owner()), (unsigned long)a.fs_.device().sectorCount(),
         quoted(a.preferences_.error()), quoted(a.themes_.error()), quoted(a.saveProblem_));
+    return true;
+}
+int InstrumentBackend::falconTime(uint32_t utc, int minutes) {
+    auto &a = application_;
+    if (utc < CivilTime::First || utc > CivilTime::Last || minutes % 15 || !companion::TimeZone::known(minutes / 15)) return -222;
+    const uint32_t now = Board::milliseconds();
+    companion::link().time(utc, now);
+    RtcClock::write(utc); // Without a crystal: counted until power-off.
+    const auto zone = int8_t(minutes / 15);
+    if (a.prefs_.utcOffsetQuarters != zone) {
+        a.prefs_.utcOffsetQuarters = zone;
+        companion::link().zone(zone);
+        a.changed(now);
+    }
+    return 0;
+}
+bool InstrumentBackend::falconTime(char *text, size_t size) {
+    char rtc[40];
+    RtcClock::describe(rtc, sizeof rtc);
+    std::snprintf(text, size, "%lu,%d,%s", (unsigned long)companion::link().time(Board::milliseconds()),
+                  companion::TimeZone::minutes(application_.prefs_.utcOffsetQuarters), rtc);
     return true;
 }
 void InstrumentBackend::falconLite() { application_.falconLite(Board::milliseconds()); }

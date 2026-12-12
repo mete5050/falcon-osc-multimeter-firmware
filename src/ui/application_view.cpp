@@ -31,6 +31,10 @@ constexpr lv_image_dsc_t falconMask(const uint8_t *alpha) { // constexpr: in fla
 constexpr lv_image_dsc_t FalconAccent = falconMask(ui::falcon_logo::Accent), FalconInk = falconMask(ui::falcon_logo::Ink);
 constexpr int FalconLogoX = ui::StatusBarLayout::Fps.x - ui::StatusBarLayout::Gap - ui::falcon_logo::Width;
 constexpr int FalconBirdWidth = 18; // The bird in Accent: columns 0..17.
+// The time of day: in the Scope's overview column, which the other modes leave empty. Its label is the
+// counter's user data (no member: ApplicationView lives in DTCM).
+constexpr int FalconClockX = ui::StatusBarLayout::Overview.x + 4, FalconClockWidth = 46;
+lv_obj_t *falconClock(lv_obj_t *fps) { return fps ? static_cast<lv_obj_t *>(lv_obj_get_user_data(fps)) : nullptr; }
 lv_obj_t *falconLayer(lv_obj_t *parent, const lv_image_dsc_t *image, uint32_t color) {
     auto *object = lv_image_create(parent);
     lv_image_set_src(object, image);
@@ -127,6 +131,13 @@ void ApplicationView::build(const Theme &theme) {
     lv_obj_set_style_text_align(fps_,LV_TEXT_ALIGN_RIGHT,0);
     lv_obj_set_style_text_color(fps_,lv_color_hex(theme.muted),0);
     lv_obj_set_hidden(fps_,true); fpsWanted_ = fpsVisible_ = false;
+    auto *time = label(screen,"",FalconClockX,4);
+    lv_obj_set_size(time,FalconClockWidth,14);
+    lv_obj_set_style_text_font(time,ui::Elements::font(12),0);
+    lv_obj_set_style_text_align(time,LV_TEXT_ALIGN_RIGHT,0);
+    lv_obj_set_style_text_color(time,lv_color_hex(theme.muted),0);
+    lv_obj_set_hidden(time,true);
+    lv_obj_set_user_data(fps_,time);
     falconInk_ = falconLayer(screen, &FalconInk, theme.foreground);
     falconAccent_ = falconLayer(screen, &FalconAccent, theme.accent);
     battery_.create(screen);
@@ -165,6 +176,13 @@ void ApplicationView::refreshIndicators() {
     // columns) sits in the counter's place while the counter is off.
     const bool bird = scope && !bodeHeader_ && !(fpsWanted_ && Layout::clear(statusRight_, Layout::Fps));
     if (falconInk_) lv_obj_set_hidden(falconInk_, !logo);
+    if (auto *time = falconClock(fps_)) {
+        const bool visible = !scope && !bodeHeader_ && *lv_label_get_text(time);
+        if (visible == lv_obj_is_hidden(time)) {
+            lv_obj_set_hidden(time, !visible);
+            if (visible) raiseStatusIndicator(time);
+        }
+    }
     if (falconAccent_) {
         lv_obj_set_x(falconAccent_, bird ? Layout::Usb.x - Layout::Gap - FalconBirdWidth : FalconLogoX);
         lv_obj_set_hidden(falconAccent_, !logo && !bird);
@@ -219,6 +237,15 @@ void ApplicationView::clockProfile(bool enabled, uint32_t mode) {
     if (letter && clock_) lv_obj_invalidate(clock_);
     paintClock();
     placeClock();
+}
+void ApplicationView::clockTime(uint32_t local) {
+    auto *time = falconClock(fps_);
+    if (!time) return;
+    char text[8] = "";
+    if (local) std::snprintf(text, sizeof text, "%02u:%02u", unsigned(local / 3600 % 24), unsigned(local / 60 % 60));
+    if (!std::strcmp(lv_label_get_text(time), text)) return; // Each display pass: once a minute.
+    lv_label_set_text(time, text);
+    refreshIndicators();
 }
 void ApplicationView::drawClock(lv_event_t *event) {
     auto &self = *static_cast<ApplicationView *>(lv_event_get_user_data(event));
@@ -364,6 +391,7 @@ void ApplicationView::paintStatusIndicators() {
     paintWireless();
     lv_obj_set_style_image_recolor(generatorIndicator_, lv_color_hex(generator), 0);
     ui::Elements::textColor(fps_, muted);
+    if (auto *time = falconClock(fps_)) ui::Elements::textColor(time, muted);
 }
 // The Scope's theme: the base theme under the appearance's look (ScopeStyles); the host repaints the
 // Scope with it when it shows, nothing is rebuilt.

@@ -1,3 +1,4 @@
+#include "openosc/platform/rtc_clock.hpp"
 #include "openosc/companion/link.hpp"
 #include "openosc/i18n/utf8.hpp"
 #include "openosc/i18n/text.hpp"
@@ -327,6 +328,7 @@ bool ApplicationController::companionSoftKeys(ui::SoftKeys &keys) const {
 }
 void ApplicationController::serviceCompanion(uint32_t now, scpi::Engine &engine) {
     auto &link = companion::link();
+    if (!link.time(now)) if (const uint32_t utc = RtcClock::read()) link.time(utc, now); // Falcon: kept over power-off.
     if (companionRestore_) { // Boot restore: raise the Wireless Module back to the power it was left at.
         companionRestore_ = false;
         if (shutdown_ != Shutdown::None || recoveryPending_ || link.state() != Link::State::Off || !link.start())

@@ -8,8 +8,8 @@ namespace openosc::falcon::pc_screen {
 struct Colors { uint32_t background, foreground, accent, muted; };
 // The whole card: logo, title, `reading`, the host's `text`, the exit hint.
 void full(const Colors &colors, const char *reading, const char *text);
-// Falcon standby (display dimmed after 10 min idle): the same card, titled STANDBY, no host lines.
-void standby(const Colors &colors, const char *reading);
+// Falcon standby (display dimmed after 10 min idle): the same card, titled STANDBY, the time below.
+void standby(const Colors &colors, const char *reading, const char *time);
 // The reading and host lines only (their band cleared first).
 void lines(const Colors &colors, const char *reading, const char *text);
 } // namespace openosc::falcon::pc_screen

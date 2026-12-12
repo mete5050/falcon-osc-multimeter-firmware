@@ -4,10 +4,12 @@
 //   SYSTem:FALCon:OPTions? "key"      the choices ("data","image","both"), or the range of a number (-250,250)
 //   SYSTem:FALCon:SET? "key"          the value as the file has it ("off", -210)
 //   SYSTem:FALCon:SET "key",value     a choice by name (quoted) or a number; saved with the settings.
+//   SYSTem:FALCon:TIME utc,minutes    the clock: UTC seconds and the time zone; TIME? "utc,minutes,lse,...".
 #include "openosc/scpi/engine.hpp"
 #include "openosc/settings/preferences.hpp"
 #include "openosc/measurement/dmm/voltage_warning.hpp"
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 namespace openosc::scpi {
@@ -71,6 +73,23 @@ bool Engine::falconCommand(const Command &c) {
         char text[160];
         if (!c.query || !backend_.falconDvm(text, sizeof text)) { error(-109, c.query); return true; }
         reply("%s", text);
+        return true;
+    }
+    if (match("SYSTem:FALCon:TIME")) {
+        char text[80];
+        if (c.query) {
+            if (!backend_.falconTime(text, sizeof text)) { error(-200, true); return true; }
+            reply("%s", text);
+            return true;
+        }
+        char *end = nullptr;
+        const unsigned long utc = std::strtoul(c.argument, &end, 10);
+        if (end == c.argument || *end != ',') { error(-109); return true; }
+        const char *zone = end + 1;
+        const long minutes = std::strtol(zone, &end, 10);
+        while (*end == ' ') ++end;
+        if (end == zone || *end) { error(-104); return true; }
+        if (const int e = backend_.falconTime(uint32_t(utc), int(minutes))) error(int16_t(e));
         return true;
     }
     const bool options = match("SYSTem:FALCon:OPTions");

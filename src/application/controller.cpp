@@ -334,25 +334,30 @@ void ApplicationController::pcRender(uint32_t now) {
         const auto &r = data_.meter().latest();
         std::snprintf(reading, sizeof reading, "%s %s", r.mainText[0] ? r.mainText : "----", r.unit);
     } else std::snprintf(reading, sizeof reading, "%s", state_.mode == MeasurementMode::Oscilloscope ? "SCOPE" : "GENERATOR");
+    // The time of day on the host line: in standby, and on the PC card while the host shows no text.
+    char clock[8] = "";
+    if (const uint32_t local = companion::link().localTime(now))
+        std::snprintf(clock, sizeof clock, "%02u:%02u", unsigned(local / 3600 % 24), unsigned(local / 60 % 60));
+    const char *host = pcStandby_ || !*pc.text ? clock : pc.text;
     uint32_t hash = 2166136261u;
-    for (const char *c = pc.text; *c; ++c) hash = (hash ^ uint8_t(*c)) * 16777619u;
+    for (const char *c = host; *c; ++c) hash = (hash ^ uint8_t(*c)) * 16777619u;
     const auto &theme = activeTheme();
     const falcon::pc_screen::Colors colors{theme.background, theme.foreground, theme.accent, theme.muted};
     if (pcStandby_) {
         if (!pcDrawn_ || uint32_t(now - pcDrawAt_) >= 2000) {
-            if (!pcDrawn_) falcon::pc_screen::standby(colors, reading); else falcon::pc_screen::lines(colors, reading, "");
+            if (!pcDrawn_) falcon::pc_screen::standby(colors, reading, host); else falcon::pc_screen::lines(colors, reading, host);
             pcDrawn_ = true; pcDrawAt_ = now;
         }
         return;
     }
     if (!pcDrawn_) {
-        falcon::pc_screen::full(colors, reading, pc.text);
+        falcon::pc_screen::full(colors, reading, host);
         pcDrawn_ = true; pcDrawAt_ = now; pcTextHash_ = hash;
         return;
     }
     const uint32_t period = falcon::PcRefreshMs[falcon::pcRefresh() % falcon::PcRefreshCount];
     if (hash != pcTextHash_ || (period && uint32_t(now - pcDrawAt_) >= period)) {
-        falcon::pc_screen::lines(colors, reading, pc.text);
+        falcon::pc_screen::lines(colors, reading, host);
         pcDrawAt_ = now; pcTextHash_ = hash;
     }
 }

@@ -46,6 +46,7 @@ public:
     unsigned networkCount() const { return networkCount_; }
     bool scanning() const { return loadingNetworks_ || (status_.flags & Flag::Scanning); }
     uint32_t time(uint32_t now) const; // UTC seconds; 0: not synchronized.
+    void time(uint32_t utc, uint32_t now) { utc_ = utc; utcAt_ = now; ++revision_; } // Falcon: from the host or the RTC.
     // The time zone's offset from UTC in quarter hours (Preferences::utcOffsetQuarters); applied by localTime().
     void zone(int8_t quarters) { if (quarters != zone_) { zone_ = quarters; ++revision_; } }
     int8_t zone() const { return zone_; }

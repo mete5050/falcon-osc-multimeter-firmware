@@ -101,7 +101,7 @@ void full(const Colors &c, const char *reading, const char *host) {
     text(f, "ANY KEY: BACK TO THE METER", 226, 1, rgb565(c.muted));
     clean(f);
 }
-void standby(const Colors &c, const char *reading) {
+void standby(const Colors &c, const char *reading, const char *time) {
     uint16_t *f = shown();
     fill(f, 0, 0, W, H, rgb565(c.background));
     namespace l = ui::falcon_logo;
@@ -111,7 +111,7 @@ void standby(const Colors &c, const char *reading) {
     text(f, "STANDBY", 70, 3, rgb565(c.accent));
     text(f, "SAVING BATTERY", 100, 2, rgb565(c.muted));
     fill(f, 40, 124, W - 80, 1, rgb565(c.accent));
-    drawLines(f, c, reading, "");
+    drawLines(f, c, reading, time);
     text(f, "ANY KEY: WAKE UP", 226, 1, rgb565(c.muted));
     clean(f);
 }
